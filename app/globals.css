@@ -80,10 +80,7 @@
 
 @theme inline {
     /* Roles propios de Serena (cambian con el modo) */
-    --color-band: var(--band);
-    --color-footer: var(--footer);
     --color-focus: var(--focus);
-    --color-headline-accent: var(--headline-accent);
     --font-sans: var(--font-sans);
     --font-serif: var(--font-serif);
     --color-ring: var(--ring);
@@ -108,10 +105,7 @@
     --foreground: #10151f; /* Nit */
     --card: #ffffff; /* Neu */
     --card-foreground: #10151f;
-    --band: #e2e5df; /* Boira fosca */
-    --footer: #e2e5df;
 
-    --headline-accent: #b4655c; /* Alpenglow fosc: «sin» del titular */
 
     --muted-foreground: #4f5666;
     --border: #d5d9e0;
@@ -128,10 +122,7 @@
     --foreground: #eef0ea; /* Boira */
     --card: #182033; /* Nit clara */
     --card-foreground: #eef0ea;
-    --band: #26324a; /* Hora blava */
-    --footer: #0b0f17; /* Nit tancada */
 
-    --headline-accent: #f2a7a0; /* Alpenglow */
 
     --muted-foreground: #a9b0be;
     --border: #2e3a55;

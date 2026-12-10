@@ -2,10 +2,7 @@ import type { MetadataRoute } from "next"
 
 import { site } from "@/lib/site"
 
-/**
- * Todo el sitio abierto a buscadores y agentes. /mapa no se bloquea aquí: lleva
- * su propio «noindex», y si se bloqueara los rastreadores no podrían leerlo.
- */
+/** Todo el sitio (la home) abierto a buscadores y agentes de IA. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },

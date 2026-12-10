@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
@@ -54,14 +53,11 @@ export function Logo() {
 
   const animando = pase.entrada || pase.id > 0
   const tiempos = pase.entrada ? INTRO : HOVER
-  const estrellas = pase.entrada
-    ? POSICIONES
-    : POSICIONES_HOVER
+  const estrellas = pase.entrada ? POSICIONES : POSICIONES_HOVER
 
   return (
-    <Link
-      prefetch={false}
-      href="/#inicio"
+    <a
+      href="#inicio"
       onPointerEnter={repetir}
       className="relative inline-flex items-center text-lg leading-none font-semibold tracking-[0.16em] lg:text-[22px]"
     >
@@ -77,7 +73,11 @@ export function Logo() {
               "inline-block",
               pase.entrada && "animate-logo-blur motion-reduce:animate-none"
             )}
-            style={pase.entrada ? { animationDelay: `${i * INTRO.letra}ms` } : undefined}
+            style={
+              pase.entrada
+                ? { animationDelay: `${i * INTRO.letra}ms` }
+                : undefined
+            }
           >
             {letra}
           </span>
@@ -107,7 +107,10 @@ export function Logo() {
                   width={size}
                   height={size}
                   className="pointer-events-none absolute animate-logo-star text-alpenglow-fosc motion-reduce:hidden dark:text-estel"
-                  style={{ ...style, animationDelay: `${tiempos.estrellas[i]}ms` }}
+                  style={{
+                    ...style,
+                    animationDelay: `${tiempos.estrellas[i]}ms`,
+                  }}
                 >
                   <path
                     fill="currentColor"
@@ -118,6 +121,6 @@ export function Logo() {
           </>
         )}
       </span>
-    </Link>
+    </a>
   )
 }

@@ -1,15 +1,12 @@
 /** Enlaces y destinos compartidos por la cabecera, el panel y el hero. */
 
-export const MAPA_HREF = "/mapa"
+/** «Explorar el mapa» lleva al buscador de la sección final (el mapa está en preparación). */
+export const MAPA_HREF = "#explorar"
 
-/** id de la barra de búsqueda (destino de «Desliza»). */
-export const BUSCADOR_ID = "buscar-mapa"
-
-/** Rutas con «/» delante para que funcionen también desde /mapa. */
 export const enlaces = [
-  { href: "/mapa", label: "Mapa" },
-  { href: "/#funcionalidades", label: "Zonas guardadas" },
-  { href: "/#preguntas", label: "Guías y FAQ" },
+  { href: "#explorar", label: "Mapa" },
+  { href: "#funcionalidades", label: "Zonas guardadas" },
+  { href: "#preguntas", label: "Guías y FAQ" },
 ]
 
 export const idiomas = [

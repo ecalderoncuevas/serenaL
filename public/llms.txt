@@ -27,5 +27,4 @@ La información es orientativa: manda siempre la norma oficial del espacio natur
 
 ## Páginas
 
-- [Inicio](/): qué es Serena, funcionalidades, beneficios y preguntas frecuentes.
-- [Preguntas frecuentes](/#preguntas)
+- [Inicio](/): titular, propuesta de valor y acceso al mapa.

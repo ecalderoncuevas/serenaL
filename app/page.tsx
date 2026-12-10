@@ -1,12 +1,6 @@
-import { ALaSerena } from "@/components/home/a-la-serena"
-import { Beneficios } from "@/components/home/beneficios"
-import { preguntas, propuestaDeValor } from "@/components/home/contenido"
-import { CtaFinal } from "@/components/home/cta-final"
-import { Funcionalidades } from "@/components/home/funcionalidades"
+import { propuestaDeValor } from "@/components/home/contenido"
 import { Hero } from "@/components/home/hero"
 import { MapCard } from "@/components/home/hero-parts"
-import { Preguntas } from "@/components/home/preguntas"
-import { SiteFooter } from "@/components/home/site-footer"
 import { SiteHeader } from "@/components/home/site-header"
 import { site } from "@/lib/site"
 
@@ -42,15 +36,6 @@ const jsonLd = {
       areaServed: { "@type": "Place", name: "Pirineo catalán" },
       publisher: { "@id": `${site.url}/#organization` },
     },
-    {
-      "@type": "FAQPage",
-      "@id": `${site.url}/#faq`,
-      mainEntity: preguntas.map(({ pregunta, respuesta }) => ({
-        "@type": "Question",
-        name: pregunta,
-        acceptedAnswer: { "@type": "Answer", text: respuesta },
-      })),
-    },
   ],
 }
 
@@ -64,7 +49,7 @@ export default function Page() {
         }}
       />
       <SiteHeader />
-      <main className="w-full overflow-x-clip">
+      <main className="w-full overflow-x-clip pb-3 md:pb-4">
         <Hero />
 
         {/* Móvil: la tarjeta del mapa y la señal de confianza pasan debajo del hero */}
@@ -77,16 +62,7 @@ export default function Page() {
             Información basada en fuentes oficiales
           </p>
         </div>
-
-        <div className="mt-3 md:mt-4">
-          <ALaSerena />
-        </div>
-        <Funcionalidades />
-        <Beneficios />
-        <Preguntas />
-        <CtaFinal />
       </main>
-      <SiteFooter />
     </>
   )
 }
