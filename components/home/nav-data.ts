@@ -1,12 +1,15 @@
 /** Enlaces y destinos compartidos por la cabecera, el panel y el hero. */
 
-/** «Explorar el mapa» lleva al buscador de la sección final (el mapa está en preparación). */
-export const MAPA_HREF = "#explorar"
+/**
+ * Todos los destinos existen en la home: «Explorar el mapa» y «Mapa» llevan a
+ * los estados legales; el resto, a la explicación de qué es Serena.
+ */
+export const MAPA_HREF = "#estados"
 
 export const enlaces = [
-  { href: "#explorar", label: "Mapa" },
-  { href: "#funcionalidades", label: "Zonas guardadas" },
-  { href: "#preguntas", label: "Guías y FAQ" },
+  { href: "#estados", label: "Mapa" },
+  { href: "#que-es", label: "Zonas guardadas" },
+  { href: "#que-es", label: "Guías y FAQ" },
 ]
 
 export const idiomas = [

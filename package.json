@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:agentes": "node --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "cn": "^0.5.2",

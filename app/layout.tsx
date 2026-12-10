@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Instrument_Serif, Inter } from "next/font/google"
 
 import "./globals.css"
+import { terminosProducto } from "@/components/home/contenido"
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -24,16 +25,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  keywords: [
-    "vivac",
-    "vivac Pirineo",
-    "acampada libre",
-    "dónde acampar",
-    "refugios",
-    "Pirineo catalán",
-    "normativa vivac",
-    "mapa de vivac",
-  ],
+  keywords: terminosProducto,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
