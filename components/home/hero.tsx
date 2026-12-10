@@ -6,6 +6,7 @@ import Image from "next/image"
 
 import { cn } from "@/lib/utils"
 
+import { propuestaDeValor } from "./contenido"
 import { MapCard } from "./hero-parts"
 import { MAPA_HREF } from "./nav-data"
 
@@ -28,8 +29,12 @@ function fotos() {
   }
 }
 
-/** Foto a sangre en la tarjeta; la base y el recorte comparten clases para encajar al píxel. */
-const claseFoto = "object-cover object-center animate-hero-photo motion-reduce:animate-none"
+/**
+ * Foto a sangre en la tarjeta; la base y el recorte comparten clases para
+ * encajar al píxel. Sin fundido de entrada: la foto y el titular son el LCP y
+ * tienen que pintarse visibles desde el primer momento.
+ */
+const claseFoto = "object-cover object-center"
 
 /**
  * Hero con la estructura de Discver: foto en una tarjeta redondeada, SERENA
@@ -64,7 +69,7 @@ export function Hero() {
         {/* Palabra gigante: decorativa, el título de verdad es el h1 */}
         <p
           aria-hidden
-          className="absolute inset-x-(--word-inset) top-(--word-inset) animate-rise text-center text-(length:--word-size) leading-[0.8] font-bold tracking-[-0.02em] whitespace-nowrap text-white uppercase motion-reduce:animate-none"
+          className="absolute inset-x-(--word-inset) top-(--word-inset) text-center text-(length:--word-size) leading-[0.8] font-bold tracking-[-0.02em] whitespace-nowrap text-white uppercase"
         >
           Serena
         </p>
@@ -88,7 +93,7 @@ export function Hero() {
         />
 
         {/* Abajo a la izquierda: titular y botón */}
-        <div className="absolute bottom-8 left-8 animate-fade-in-late motion-reduce:animate-none md:bottom-[104px] md:left-12">
+        <div className="absolute right-8 bottom-8 left-8 md:right-auto md:bottom-[104px] md:left-12">
           <h1
             id="titulo-hero"
             className="text-[2rem] leading-[1.05] font-bold tracking-normal whitespace-nowrap text-white [text-shadow:0_1px_16px_rgb(16_21_31/0.35)] md:text-[clamp(2.25rem,3.9vw,3.5rem)]"
@@ -103,9 +108,14 @@ export function Hero() {
             </span>
           </h1>
 
+          {/* Propuesta de valor */}
+          <p className="mt-4 max-w-[30rem] text-base leading-relaxed text-white/90 [text-shadow:0_1px_12px_rgb(16_21_31/0.4)] md:text-lg">
+            {propuestaDeValor}
+          </p>
+
           <a
             href={MAPA_HREF}
-            className="group mt-8 inline-flex h-12 items-center gap-3 rounded-full bg-white pr-5 pl-1.5 text-sm font-semibold tracking-[0.04em] text-nit uppercase"
+            className="group mt-6 inline-flex md:mt-8 h-12 items-center gap-3 rounded-full bg-white pr-5 pl-1.5 text-sm font-semibold tracking-[0.04em] text-nit uppercase"
           >
             <span className="inline-flex size-9 items-center justify-center rounded-full bg-nit text-white transition-colors group-hover:bg-alpenglow group-hover:text-nit">
               <ArrowRightIcon

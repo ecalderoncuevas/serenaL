@@ -1,23 +1,27 @@
 import { LanguagePill } from "./language-pill"
+import { Logo } from "./logo"
 import { MainNav } from "./main-nav"
 import { MenuPanel } from "./menu-panel"
 import { MAPA_HREF } from "./nav-data"
 
 /**
  * Cabecera sobre Boira, fuera de la tarjeta del hero.
- * Escritorio: menú a la izquierda | idioma + «Explorar el mapa» + ☰ a la derecha.
- * Móvil y tablet: solo ☰ (el resto, en el panel). El nombre ya lo da la
- * palabra gigante SERENA del hero.
+ * Escritorio: menú | SERENA | idioma + «Explorar el mapa» + ☰.
+ * Móvil y tablet: SERENA en el centro y ☰ a la derecha (el resto, en el panel).
  */
 export function SiteHeader() {
   return (
     <header className="relative z-40 w-full bg-background">
-      <div className="flex h-14 items-center justify-between gap-4 px-4 md:h-18 md:px-8">
+      <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:h-18 md:px-8">
         <div className="hidden lg:block">
           <MainNav />
         </div>
 
-        <div className="ml-auto flex items-center justify-end gap-4">
+        <div className="col-start-2">
+          <Logo />
+        </div>
+
+        <div className="flex items-center justify-end gap-4">
           <LanguagePill className="hidden lg:inline-flex" />
           <a
             href={MAPA_HREF}

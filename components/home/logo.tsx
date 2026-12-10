@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
@@ -58,8 +59,9 @@ export function Logo() {
     : POSICIONES_HOVER
 
   return (
-    <a
-      href="#inicio"
+    <Link
+      prefetch={false}
+      href="/#inicio"
       onPointerEnter={repetir}
       className="relative inline-flex items-center text-lg leading-none font-semibold tracking-[0.16em] lg:text-[22px]"
     >
@@ -116,6 +118,6 @@ export function Logo() {
           </>
         )}
       </span>
-    </a>
+    </Link>
   )
 }

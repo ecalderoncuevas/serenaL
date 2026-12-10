@@ -36,47 +36,6 @@
     --animate-logo-shine: logo-shine 800ms ease-in-out both;
     --animate-logo-star: logo-star 650ms ease-in-out both;
 
-    /* Entrada del hero: titular y buscador 400 ms, foto 600 ms */
-    --animate-fade-in: fade-in 400ms ease-out both;
-    /* Hero tipo tarjeta: foto 1,04 → 1, palabra gigante sube 24 px,
-       titular y botón con 150 ms de retraso */
-    --animate-hero-photo: hero-photo 600ms ease-out both;
-    --animate-rise: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    --animate-fade-in-late: fade-in 400ms ease-out 150ms both;
-    /* Punto del ratón de «Desliza» */
-    --animate-scroll-dot: scroll-dot 1.6s ease-in-out infinite alternate;
-
-    @keyframes hero-photo {
-        from {
-            opacity: 0;
-            transform: scale(1.04);
-        }
-    }
-    @keyframes rise {
-        from {
-            opacity: 0;
-            transform: translateY(24px);
-        }
-    }
-    @keyframes scroll-dot {
-        from {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateY(6px);
-            opacity: 0.4;
-        }
-    }
-    @keyframes fade-in {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
     @keyframes logo-blur {
         from {
             opacity: 0;

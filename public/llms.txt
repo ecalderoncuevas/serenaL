@@ -1,0 +1,31 @@
+# Serena
+
+> Mapa legal de vivac del Pirineo catalán: dónde se puede hacer vivac, plantar la tienda o dormir en refugio, con el estado legal de cada zona, sus condiciones y la fuente oficial.
+
+Serena es una aplicación web en español para quien duerme en la montaña. Reúne en un solo mapa la normativa de pernocta de los parques y espacios naturales del Pirineo catalán, que hoy está repartida entre webs y PDF distintos.
+
+## Estados legales
+
+Cada zona tiene uno de estos cinco estados, siempre con símbolo y texto:
+
+- Permitido (✓): puedes dormir aquí sin pedir permiso.
+- Con condiciones (△): se permite si cumples unas normas: altitud, horario o noches.
+- Con autorización (▢): hay que pedir permiso antes al espacio natural.
+- Prohibido (⊘): no se puede pernoctar fuera de refugios o zonas habilitadas.
+- Sin datos (?): aún no está verificada la norma de esta zona.
+
+## Funcionalidades
+
+- Mapa con el estado legal de cada zona.
+- Fichas con condiciones, fuente oficial enlazada y fecha de la última revisión.
+- Búsqueda por pueblo, refugio o zona, con filtros de estado legal y tipo de pernocta (vivac, tienda o refugio).
+- Zonas guardadas, consultables sin cobertura.
+
+## Aviso
+
+La información es orientativa: manda siempre la norma oficial del espacio natural.
+
+## Páginas
+
+- [Inicio](/): qué es Serena, funcionalidades, beneficios y preguntas frecuentes.
+- [Preguntas frecuentes](/#preguntas)

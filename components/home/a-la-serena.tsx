@@ -1,12 +1,13 @@
 import Image from "next/image"
-import Link from "next/link"
 
-import fondo from "@/public/images/Background_Home.jpg"
 import { cn } from "@/lib/utils"
 
 import { estado, estados } from "./estados"
+import { MapPreview } from "./map-preview"
+import { MAPA_HREF } from "./nav-data"
 
-const MAPA = "/mapa"
+/** Misma URL y mismo sizes que el hero: el navegador reutiliza la descarga. */
+const FOTO = "/images/Background_Home.jpg"
 
 /** Ornamento decorativo ✦ en Alpenglow fosc. */
 function Destello({ className }: { className?: string }) {
@@ -29,27 +30,28 @@ function Cifra({ valor, texto }: { valor: string; texto: string }) {
 }
 
 /**
- * Sección partida en dos, a sangre. Izquierda: el problema, con «a la serena»
- * de marca de agua. Derecha: la misma montaña un rato después (velo Hora blava)
- * con la tarjeta que lleva al mapa.
+ * Presentación del producto, en una sección partida en dos a sangre.
+ * Izquierda: qué es, para quién y qué problema resuelve, con «a la serena» de
+ * marca de agua. Derecha: la misma montaña un rato después (velo Hora blava)
+ * con una ficha de ejemplo que lleva al mapa.
  */
 export function ALaSerena() {
   const condiciones = estado("condiciones")
 
   return (
     <section
-      id="normas"
-      aria-labelledby="normas-titulo"
+      id="que-es"
+      aria-labelledby="que-es-titulo"
       className="grid w-full md:min-h-[720px] md:grid-cols-2"
     >
       {/* ── Mitad izquierda: texto ── */}
       <div className="relative isolate flex items-center justify-center overflow-hidden bg-background px-4 py-20 md:px-8 md:py-24">
-        <p
+        {/* Marca de agua como contenido CSS: decorativa, no es texto del documento
+            (así no cuenta en las auditorías de contraste ni para los lectores) */}
+        <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 text-center font-serif text-[14vw] leading-none whitespace-nowrap text-foreground/5 italic"
-        >
-          a la serena
-        </p>
+          className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 text-center font-serif text-[14vw] leading-none whitespace-nowrap text-foreground/5 italic before:content-['a_la_serena']"
+        />
 
         <Destello className="absolute top-6 left-6" />
         <Destello className="absolute top-6 right-6" />
@@ -58,10 +60,10 @@ export function ALaSerena() {
 
         <div className="w-full max-w-[420px] text-center">
           <p className="text-sm font-semibold tracking-[0.08em] uppercase">
-            De 20:00 a 08:00
+            Qué es Serena
           </p>
           <h2
-            id="normas-titulo"
+            id="que-es-titulo"
             className="mt-4 text-[22px] leading-snug font-semibold tracking-[0.04em] text-balance uppercase"
           >
             Cada parque tiene sus normas. Y casi nadie las encuentra.
@@ -69,6 +71,10 @@ export function ALaSerena() {
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Serena reúne en un solo mapa el estado legal de cada zona del
             Pirineo catalán, con sus condiciones y la fuente oficial.
+          </p>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            Pensada para quien duerme en la montaña: vivac, tienda o refugio,
+            en una travesía de varios días o en una escapada de fin de semana.
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-6 text-left">
@@ -84,19 +90,23 @@ export function ALaSerena() {
       {/* ── Mitad derecha: foto en la hora azul + tarjeta al mapa ── */}
       <div className="relative isolate flex items-center justify-center overflow-hidden px-2 py-16 md:px-8 md:py-24">
         <Image
-          src={fondo}
+          src={FOTO}
           alt=""
           fill
           loading="lazy"
-          sizes="(min-width: 768px) 50vw, 100vw"
+          sizes="100vw"
           className="-z-20 object-cover object-[30%_center]"
         />
         <div aria-hidden className="absolute inset-0 -z-10 bg-hora-blava/45" />
 
-        <Link
-          href={MAPA}
+        <a
+          href={MAPA_HREF}
           className="group block w-full max-w-[420px] rounded-[4px] bg-card p-6 text-card-foreground shadow-[0_2px_8px_rgb(16_21_31/0.12),0_12px_32px_rgb(16_21_31/0.16)] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_4px_12px_rgb(16_21_31/0.16),0_20px_48px_rgb(16_21_31/0.24)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
+          <p className="mb-3 text-center text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Ficha de ejemplo
+          </p>
+
           {/* Fila superior: zona · ✦ · verificación */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 text-xs leading-snug">
             <div>
@@ -113,15 +123,9 @@ export function ALaSerena() {
             </div>
           </div>
 
-          {/* Ventana en arco: placeholder hasta tener /images/mapa-preview.webp */}
-          <div
-            role="img"
-            aria-label="Vista previa del mapa"
-            className="mx-auto mt-5 flex aspect-[320/360] w-full max-w-[320px] items-center justify-center rounded-t-full bg-[#d9d9d9]"
-          >
-            <span className="rounded bg-white px-2 py-1 text-xs text-nit">
-              [Vista previa del mapa]
-            </span>
+          {/* Ventana en arco con la vista previa del mapa */}
+          <div className="mx-auto mt-5 aspect-[320/360] w-full max-w-[320px] overflow-hidden rounded-t-full">
+            <MapPreview />
           </div>
 
           <h3 className="mt-5 text-center text-[32px] leading-tight font-semibold tracking-tight">
@@ -141,7 +145,7 @@ export function ALaSerena() {
               </li>
             ))}
           </ul>
-        </Link>
+        </a>
       </div>
     </section>
   )
