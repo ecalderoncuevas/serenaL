@@ -17,8 +17,6 @@ export const estados = [
     Icon: CheckIcon,
     dot: "bg-estado-permitido",
     text: "text-estado-permitido",
-    /** Relleno al pasar el ratón o con el foco (texto con contraste AA) */
-    fill: "hover:border-transparent hover:bg-estado-permitido hover:text-white focus-visible:border-transparent focus-visible:bg-estado-permitido focus-visible:text-white",
   },
   {
     slug: "condiciones",
@@ -26,8 +24,6 @@ export const estados = [
     Icon: TriangleIcon,
     dot: "bg-estado-condiciones",
     text: "text-estado-condiciones",
-    /** Relleno al pasar el ratón o con el foco (texto con contraste AA) */
-    fill: "hover:border-transparent hover:bg-estado-condiciones hover:text-nit focus-visible:border-transparent focus-visible:bg-estado-condiciones focus-visible:text-nit",
   },
   {
     slug: "autorizacion",
@@ -35,8 +31,6 @@ export const estados = [
     Icon: SquareIcon,
     dot: "bg-estado-autorizacion",
     text: "text-estado-autorizacion",
-    /** Relleno al pasar el ratón o con el foco (texto con contraste AA) */
-    fill: "hover:border-transparent hover:bg-estado-autorizacion hover:text-white focus-visible:border-transparent focus-visible:bg-estado-autorizacion focus-visible:text-white",
   },
   {
     slug: "prohibido",
@@ -44,8 +38,6 @@ export const estados = [
     Icon: BanIcon,
     dot: "bg-estado-prohibido",
     text: "text-estado-prohibido",
-    /** Relleno al pasar el ratón o con el foco (texto con contraste AA) */
-    fill: "hover:border-transparent hover:bg-estado-prohibido hover:text-white focus-visible:border-transparent focus-visible:bg-estado-prohibido focus-visible:text-white",
   },
   {
     slug: "sin-datos",
@@ -53,8 +45,6 @@ export const estados = [
     Icon: CircleHelpIcon,
     dot: "bg-estado-sin-datos",
     text: "text-estado-sin-datos",
-    /** Relleno al pasar el ratón o con el foco (texto con contraste AA) */
-    fill: "hover:border-transparent hover:bg-estado-sin-datos hover:text-white focus-visible:border-transparent focus-visible:bg-estado-sin-datos focus-visible:text-white",
   },
 ] as const
 
