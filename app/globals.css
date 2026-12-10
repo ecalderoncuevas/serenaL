@@ -4,18 +4,140 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta provisional (mockup en escala de grises) */
+/* ------------------------------------------------------------------
+ * Paleta «A la serena»
+ * La tarde, el alpenglow, la hora azul y la noche estrellada.
+ * Regla 60-30-10: 60 % fondo · 30 % superficies y texto · 10 % alpenglow.
+ * ------------------------------------------------------------------ */
 @theme {
-    --color-serena-green: #0f2a1f;
-    --color-gray-surface: #f2f2f2;
-    --color-gray-line: #d9d9d9;
-    --color-gray-mid: #737373;
-    --color-gray-ink: #1a1a1a;
+    --color-boira: #eef0ea;
+    --color-boira-fosca: #e2e5df;
+    --color-neu: #ffffff;
+    --color-alpenglow-suave: #f7d9d3;
+    --color-alpenglow: #f2a7a0;
+    --color-alpenglow-claro: #f5bdb7;
+    --color-alpenglow-intenso: #e8918a;
+    --color-alpenglow-fosc: #b4655c; /* Alpenglow legible sobre fondo claro (3,7:1) */
+    --color-estel: #f3d9a4;
+    --color-hora-blava: #26324a;
+    --color-nit-clara: #182033;
+    --color-nit: #10151f;
+    --color-nit-tancada: #0b0f17;
+
+    /* Estados legales (iguales en los dos modos; siempre con símbolo y texto) */
+    --color-estado-permitido: #2a7f5e;
+    --color-estado-condiciones: #d99a1e;
+    --color-estado-autorizacion: #2f6fb0;
+    --color-estado-prohibido: #c63a30;
+    --color-estado-sin-datos: #767676;
+
+    /* Logo: cae la noche (desenfoque) → pasa el alpenglow → salen las estrellas */
+    --animate-logo-blur: logo-blur 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-logo-shine: logo-shine 800ms ease-in-out both;
+    --animate-logo-star: logo-star 650ms ease-in-out both;
+
+    /* Entrada del hero: titular y buscador 400 ms, foto 600 ms */
+    --animate-fade-in: fade-in 400ms ease-out both;
+    /* Hero tipo tarjeta: foto 1,04 → 1, palabra gigante sube 24 px,
+       titular y botón con 150 ms de retraso */
+    --animate-hero-photo: hero-photo 600ms ease-out both;
+    --animate-rise: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-fade-in-late: fade-in 400ms ease-out 150ms both;
+    /* Punto del ratón de «Desliza» */
+    --animate-scroll-dot: scroll-dot 1.6s ease-in-out infinite alternate;
+
+    @keyframes hero-photo {
+        from {
+            opacity: 0;
+            transform: scale(1.04);
+        }
+    }
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+    }
+    @keyframes scroll-dot {
+        from {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateY(6px);
+            opacity: 0.4;
+        }
+    }
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes logo-blur {
+        from {
+            opacity: 0;
+            filter: blur(8px);
+        }
+        to {
+            opacity: 1;
+            filter: blur(0);
+        }
+    }
+    /* La franja está fuera por la izquierda al 100 % y fuera por la derecha al 0 % */
+    @keyframes logo-shine {
+        from {
+            background-position: 100% 0;
+        }
+        to {
+            background-position: 0% 0;
+        }
+    }
+    /* Aparece, titila dos veces y se apaga */
+    @keyframes logo-star {
+        0% {
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+        }
+        25% {
+            opacity: 1;
+            transform: scale(1) rotate(20deg);
+        }
+        45% {
+            opacity: 0.35;
+            transform: scale(0.55) rotate(35deg);
+        }
+        65% {
+            opacity: 1;
+            transform: scale(1) rotate(50deg);
+        }
+        100% {
+            opacity: 0;
+            transform: scale(0) rotate(90deg);
+        }
+    }
 }
 
 @theme inline {
+    /* Roles propios de Serena (cambian con el modo) */
+    --color-band: var(--band);
+    --color-footer: var(--footer);
+    --color-field: var(--field);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-disabled: var(--disabled);
+    --color-disabled-foreground: var(--disabled-foreground);
+    --color-focus: var(--focus);
+    --color-focus-glow: var(--focus-glow);
+    --color-highlight: var(--highlight);
+    --color-headline-accent: var(--headline-accent);
+
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
+    --font-serif: var(--font-serif);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -56,73 +178,105 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Modo claro: una tarde despejada en la montaña */
 :root {
-    --background: #ffffff;
-    --foreground: #1a1a1a;
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: #1a1a1a;
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: #f2f2f2;
-    --muted-foreground: #737373;
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --background: #eef0ea; /* Boira */
+    --foreground: #10151f; /* Nit */
+    --card: #ffffff; /* Neu */
+    --card-foreground: #10151f;
+    --popover: #ffffff;
+    --popover-foreground: #10151f;
+    --band: #e2e5df; /* Boira fosca */
+    --footer: #e2e5df;
+
+    --primary: #f2a7a0; /* Alpenglow */
+    --primary-hover: #f5bdb7;
+    --primary-active: #e8918a;
+    --primary-foreground: #10151f;
+    --secondary: #e2e5df;
+    --secondary-foreground: #10151f;
+    --accent: #f7d9d3; /* Alpenglow suave */
+    --accent-foreground: #10151f;
+    --highlight: #f2a7a0;
+    --headline-accent: #b4655c; /* Alpenglow fosc: «sin» del titular */
+
+    --muted: #e2e5df;
+    --muted-foreground: #4f5666;
+    --border: #d5d9e0;
+    --field: #7a8191;
+    --input: #7a8191;
+    --disabled: #dfe2e6;
+    --disabled-foreground: #8a909c;
+
+    --focus: #10151f;
+    --focus-glow: #f7d9d3;
+    --ring: #10151f;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #d9d9d9;
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     --radius: 0.5rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #10151f;
+    --sidebar-primary: #f2a7a0;
+    --sidebar-primary-foreground: #10151f;
+    --sidebar-accent: #e2e5df;
+    --sidebar-accent-foreground: #10151f;
+    --sidebar-border: #d5d9e0;
+    --sidebar-ring: #10151f;
 }
 
+/* Modo oscuro: la hora azul y la noche estrellada */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #10151f; /* Nit */
+    --foreground: #eef0ea; /* Boira */
+    --card: #182033; /* Nit clara */
+    --card-foreground: #eef0ea;
+    --popover: #182033;
+    --popover-foreground: #eef0ea;
+    --band: #26324a; /* Hora blava */
+    --footer: #0b0f17; /* Nit tancada */
+
+    --primary: #f2a7a0;
+    --primary-hover: #f5bdb7;
+    --primary-active: #e8918a;
+    --primary-foreground: #10151f;
+    --secondary: #26324a;
+    --secondary-foreground: #eef0ea;
+    --accent: #26324a;
+    --accent-foreground: #eef0ea;
+    --highlight: #f3d9a4; /* Estel */
+    --headline-accent: #f2a7a0; /* Alpenglow */
+
+    --muted: #26324a;
+    --muted-foreground: #a9b0be;
+    --border: #2e3a55;
+    --field: #4a5878;
+    --input: #4a5878;
+    --disabled: #202a40;
+    --disabled-foreground: #6e7891;
+
+    --focus: #f3d9a4; /* Estel */
+    --focus-glow: rgb(243 217 164 / 0.25);
+    --ring: #f3d9a4;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar: #182033;
+    --sidebar-foreground: #eef0ea;
+    --sidebar-primary: #f2a7a0;
+    --sidebar-primary-foreground: #10151f;
+    --sidebar-accent: #26324a;
+    --sidebar-accent-foreground: #eef0ea;
+    --sidebar-border: #2e3a55;
+    --sidebar-ring: #f3d9a4;
 }
 
 @layer base {
@@ -134,5 +288,10 @@
     }
   html {
     @apply font-sans;
+    }
+  /* Foco del teclado: contorno de 2 px separado 3 px (Nit en claro, Estel en oscuro) */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
     }
 }

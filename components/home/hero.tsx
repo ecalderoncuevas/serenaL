@@ -1,91 +1,132 @@
-import {
-  BanIcon,
-  CheckIcon,
-  CircleHelpIcon,
-  FileTextIcon,
-  SearchIcon,
-  TriangleAlertIcon,
-} from "lucide-react"
+import { existsSync } from "node:fs"
+import path from "node:path"
 
-import { Container, ImagePlaceholder } from "./layout"
+import { ArrowRightIcon } from "lucide-react"
+import Image from "next/image"
 
-const estados = [
-  { label: "Permitido", Icon: CheckIcon },
-  { label: "Con condiciones", Icon: TriangleAlertIcon },
-  { label: "Con autorización", Icon: FileTextIcon },
-  { label: "Prohibido", Icon: BanIcon },
-  { label: "Sin datos", Icon: CircleHelpIcon },
-]
+import { cn } from "@/lib/utils"
+
+import { MapCard } from "./hero-parts"
+import { MAPA_HREF } from "./nav-data"
 
 /**
- * Primer pantallazo: titular, buscador, «Abrir el mapa» y leyenda de estados.
- * Cabecera (80 px) + este bloque = 100dvh, así todo queda por encima del pliegue.
+ * Fotos del hero. La versión sin cielo es opcional: si está en /public/images
+ * va por delante de la palabra gigante y la cresta tapa la base de las letras.
+ * Se comprueba al compilar.
+ */
+function fotos() {
+  const hay = (archivo: string) =>
+    existsSync(path.join(process.cwd(), "public", "images", archivo))
+
+  return {
+    base: hay("Background_Home.webp")
+      ? "/images/Background_Home.webp"
+      : "/images/Background_Home.jpg",
+    recorte: hay("Background_Home_sin_cielo.webp")
+      ? "/images/Background_Home_sin_cielo.webp"
+      : null,
+  }
+}
+
+/** Foto a sangre en la tarjeta; la base y el recorte comparten clases para encajar al píxel. */
+const claseFoto = "object-cover object-center animate-hero-photo motion-reduce:animate-none"
+
+/**
+ * Hero con la estructura de Discver: foto en una tarjeta redondeada, SERENA
+ * gigante arriba, titular y botón abajo a la izquierda, y fila inferior con
+ * confianza · tarjeta del mapa.
+ *
+ * Alto: pantalla − cabecera (72) − margen inferior (16), con el mismo margen
+ * de 16 px alrededor de la tarjeta.
  */
 export function Hero() {
+  const { base, recorte } = fotos()
+
   return (
-    <section
-      id="inicio"
-      className="flex min-h-[calc(100dvh-4rem)] w-full lg:min-h-[calc(100dvh-5rem)] items-center py-6 lg:py-12"
-    >
-      <Container className="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
-        {/* Texto: 5 columnas en escritorio */}
-        <div className="flex flex-col lg:col-span-5">
-          <h1 className="text-[28px] leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl xl:text-[52px]">
-            Dónde hacer vivac en el Pirineo, sin saltarte la ley
+    <section id="inicio" aria-labelledby="titulo-hero" className="px-3 md:px-4">
+      <div
+        className={cn(
+          "relative isolate h-[78svh] min-h-[520px] overflow-hidden rounded-2xl bg-nit md:h-[max(640px,calc(100svh_-_5.5rem))] md:rounded-3xl",
+          "[container-type:size] [--word-inset:1rem] md:[--word-inset:2rem]",
+          // SERENA casi a todo el ancho, pero sin pasar del ~32 % del alto
+          "[--word-size:min(calc((100cqw_-_2_*_var(--word-inset))_/_3.85),40cqh)]"
+        )}
+      >
+        <Image
+          src={base}
+          alt="Cresta del Pirineo al atardecer con niebla en el valle"
+          fill
+          preload
+          sizes="100vw"
+          className={claseFoto}
+        />
+
+        {/* Palabra gigante: decorativa, el título de verdad es el h1 */}
+        <p
+          aria-hidden
+          className="absolute inset-x-(--word-inset) top-(--word-inset) animate-rise text-center text-(length:--word-size) leading-[0.8] font-bold tracking-[-0.02em] whitespace-nowrap text-white uppercase motion-reduce:animate-none"
+        >
+          Serena
+        </p>
+
+        {/* Con el recorte, la cresta queda por delante de la base de las letras */}
+        {recorte && (
+          <Image
+            src={recorte}
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className={cn(claseFoto, "pointer-events-none")}
+          />
+        )}
+
+        {/* Velos de legibilidad: 20 % arriba y 40 % abajo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(16_21_31/0.2),transparent_30%),linear-gradient(to_top,rgb(16_21_31/0.4),transparent_40%)]"
+        />
+
+        {/* Abajo a la izquierda: titular y botón */}
+        <div className="absolute bottom-8 left-8 animate-fade-in-late motion-reduce:animate-none md:bottom-[104px] md:left-12">
+          <h1
+            id="titulo-hero"
+            className="text-[2rem] leading-[1.05] font-bold tracking-normal whitespace-nowrap text-white [text-shadow:0_1px_16px_rgb(16_21_31/0.35)] md:text-[clamp(2.25rem,3.9vw,3.5rem)]"
+          >
+            <span className="block">Dónde hacer vivac</span>
+            <span className="block">en el Pirineo</span>
+            <span className="block">
+              <span className="font-serif text-[1.1em] font-normal text-alpenglow italic">
+                sin
+              </span>{" "}
+              saltarte la ley
+            </span>
           </h1>
 
-          <p className="mt-4 max-w-[480px] text-base leading-relaxed text-gray-mid lg:mt-5 lg:text-lg">
-            Vivac, tienda y refugios del Pirineo catalán con su estado legal y
-            la fuente oficial.
-          </p>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-7">
-            <form role="search" action="#" className="relative flex-1">
-              <label htmlFor="buscar" className="sr-only">
-                Busca una zona o un pueblo
-              </label>
-              <SearchIcon
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-gray-mid"
-              />
-              <input
-                id="buscar"
-                type="search"
-                placeholder="Busca una zona o un pueblo"
-                className="h-12 w-full rounded-lg border border-gray-mid bg-white pr-3 pl-11 text-base placeholder:text-gray-mid focus-visible:ring-2 focus-visible:ring-gray-ink focus-visible:outline-none lg:h-14"
-              />
-            </form>
-
-            <a
-              href="#"
-              className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-gray-ink px-8 text-base font-semibold text-white transition-opacity hover:opacity-90 lg:h-14 lg:px-10"
-            >
-              Abrir el mapa
-            </a>
-          </div>
-
-          <ul
-            aria-label="Leyenda de estados legales"
-            className="mt-4 flex flex-wrap gap-2"
+          <a
+            href={MAPA_HREF}
+            className="group mt-8 inline-flex h-12 items-center gap-3 rounded-full bg-white pr-5 pl-1.5 text-sm font-semibold tracking-[0.04em] text-nit uppercase"
           >
-            {estados.map(({ label, Icon }) => (
-              <li
-                key={label}
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-gray-mid px-3 text-[13px]"
-              >
-                <Icon aria-hidden className="size-3.5" />
-                {label}
-              </li>
-            ))}
-          </ul>
+            <span className="inline-flex size-9 items-center justify-center rounded-full bg-nit text-white transition-colors group-hover:bg-alpenglow group-hover:text-nit">
+              <ArrowRightIcon
+                aria-hidden
+                className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+              />
+            </span>
+            Explorar el mapa
+          </a>
         </div>
 
-        {/* Mapa: 7 columnas que se extienden hasta 16 px del borde derecho de la ventana */}
-        <ImagePlaceholder
-          label="Mapa del Pirineo con relieve"
-          className="aspect-[4/5] w-full sm:aspect-[4/3] lg:col-span-7 lg:-mr-2 lg:w-auto min-[1248px]:mr-[calc((1200px_-_100vw)/2_+_1rem)] lg:aspect-auto lg:h-[calc(100dvh-11rem)] lg:min-h-[520px]"
+        {/* Fila inferior: confianza · tarjeta del mapa */}
+        <p className="absolute bottom-6 left-12 hidden text-[13px] text-white/85 md:block">
+          ✓ Información basada en fuentes oficiales
+        </p>
+        <MapCard
+          variante="foto"
+          // 300 px si la tarjeta del hero tiene alto de sobra; si no, 240 para no pisar el panel
+          className="absolute right-6 bottom-6 hidden w-[240px] lg:block [@container(min-height:720px)]:w-[300px]"
         />
-      </Container>
+      </div>
     </section>
   )
 }

@@ -27,7 +27,7 @@ export function Section({
   return (
     <section
       className={cn(
-        "flex min-h-dvh w-full scroll-mt-16 lg:scroll-mt-20 flex-col justify-center py-16 lg:py-24",
+        "flex min-h-dvh w-full scroll-mt-14 lg:scroll-mt-18 flex-col justify-center py-16 lg:py-24",
         className
       )}
       {...props}
@@ -35,6 +35,10 @@ export function Section({
   )
 }
 
+/**
+ * Título de sección: Instrument Serif. Se permite una palabra en cursiva con
+ * <em> (p. ej. «Zonas para <em>empezar</em>»).
+ */
 export function SectionTitle({
   className,
   ...props
@@ -42,7 +46,7 @@ export function SectionTitle({
   return (
     <h2
       className={cn(
-        "text-lg leading-tight font-bold text-balance lg:text-[32px]",
+        "font-serif text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-normal tracking-[-0.01em] text-balance text-foreground [&_em]:italic",
         className
       )}
       {...props}
@@ -63,20 +67,20 @@ export function ImagePlaceholder({
       role="img"
       aria-label={label}
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-lg bg-gray-line",
+        "relative flex items-center justify-center overflow-hidden rounded-lg bg-band",
         className
       )}
     >
       <svg
         aria-hidden
-        className="absolute inset-0 size-full text-gray-mid/40"
+        className="absolute inset-0 size-full text-muted-foreground/40"
         preserveAspectRatio="none"
         viewBox="0 0 100 100"
       >
         <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" vectorEffect="non-scaling-stroke" />
         <line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" vectorEffect="non-scaling-stroke" />
       </svg>
-      <span className="relative rounded-lg bg-white px-2 py-1 text-xs text-gray-ink lg:text-sm">
+      <span className="relative rounded-lg bg-card px-2 py-1 text-xs text-card-foreground lg:text-sm">
         [{label}]
       </span>
     </div>
