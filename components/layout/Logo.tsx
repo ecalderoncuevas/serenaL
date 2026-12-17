@@ -38,7 +38,8 @@ const POSICIONES_HOVER = [POSICIONES[2], POSICIONES[0]]
 /** La entrada solo se hace la primera vez que se carga la web, no al navegar. */
 let entradaHecha = false
 
-export function Logo() {
+/** Logo pequeño: en las demás páginas y en el navbar fijo (nunca en el hero). */
+export function Logo({ href }: { href: string }) {
   // id cambia en cada hover para reiniciar las animaciones (remontando con key)
   const [pase, setPase] = useState(() => ({ id: 0, entrada: !entradaHecha }))
 
@@ -57,7 +58,7 @@ export function Logo() {
 
   return (
     <a
-      href="#inicio"
+      href={href}
       onPointerEnter={repetir}
       className="relative inline-flex items-center text-lg leading-none font-semibold tracking-[0.16em] lg:text-[22px]"
     >
@@ -88,7 +89,7 @@ export function Logo() {
             {/* Paso 2 · franja alpenglow, una sola pasada. En claro es solo un reflejo. */}
             <span
               key={`brillo-${pase.id}`}
-              className="pointer-events-none absolute inset-0 animate-logo-shine bg-[linear-gradient(110deg,transparent_40%,var(--color-alpenglow)_50%,transparent_60%)] bg-[length:300%_100%] bg-clip-text text-transparent opacity-75 motion-reduce:hidden dark:opacity-100"
+              className="pointer-events-none absolute inset-0 animate-logo-shine bg-[linear-gradient(110deg,transparent_40%,var(--color-accent)_50%,transparent_60%)] bg-[length:300%_100%] bg-clip-text text-transparent opacity-75 motion-reduce:hidden dark:opacity-100"
               style={{ animationDelay: `${tiempos.brillo}ms` }}
             >
               {LETRAS.map((letra, i) => (
@@ -106,7 +107,7 @@ export function Logo() {
                   viewBox="0 0 24 24"
                   width={size}
                   height={size}
-                  className="pointer-events-none absolute animate-logo-star text-alpenglow-fosc motion-reduce:hidden dark:text-estel"
+                  className="pointer-events-none absolute animate-logo-star text-time motion-reduce:hidden"
                   style={{
                     ...style,
                     animationDelay: `${tiempos.estrellas[i]}ms`,

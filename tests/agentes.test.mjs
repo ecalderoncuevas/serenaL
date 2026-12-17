@@ -86,6 +86,42 @@ describe("home en HTML", async () => {
   })
 })
 
+describe("idiomas (CA · ES · EN)", () => {
+  const casos = [
+    { ruta: "/", lang: "es", h1: /La montaña tiene/ },
+    { ruta: "/ca", lang: "ca", h1: /La muntanya té/ },
+    { ruta: "/en", lang: "en", h1: /The mountain has/ },
+  ]
+
+  for (const { ruta, lang, h1 } of casos) {
+    it(`${ruta} responde en ${lang}, con su lang y los hreflang de las tres versiones`, async () => {
+      const res = await pedir(ruta, "text/html")
+      const html = await res.text()
+      assert.equal(res.status, 200)
+      assert.match(html, new RegExp(`<html[^>]* lang="${lang}"`))
+      assert.match(textoVisible(html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? ""), h1)
+      for (const l of ["ca", "es", "en", "x-default"]) {
+        assert.match(html, new RegExp(`<link rel="alternate" hrefLang="${l}"`))
+      }
+    })
+  }
+
+  it("/es redirige a / (el español va sin prefijo)", async () => {
+    const res = await fetch(BASE + "/es", { redirect: "manual" })
+    assert.equal(res.status, 308)
+    assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/")
+  })
+
+  it("el buscador es un formulario GET a /mapa que funciona sin JavaScript", async () => {
+    const html = await (await pedir("/", "text/html")).text()
+    assert.match(html, /<form[^>]*action="\/mapa"[^>]*method="get"/)
+    assert.match(html, /<input[^>]*name="q"/)
+    const res = await pedir("/mapa?q=Sant%20Maurici", "text/html")
+    assert.equal(res.status, 200)
+    assert.match(await res.text(), /Sant Maurici/)
+  })
+})
+
 describe("negociación de Markdown (acceptmarkdown.com)", () => {
   it("la home responde Markdown con Accept: text/markdown", async () => {
     const res = await pedir("/", "text/markdown")
@@ -101,6 +137,15 @@ describe("negociación de Markdown (acceptmarkdown.com)", () => {
     const res = await pedir("/", "text/html")
     assert.match(res.headers.get("content-type"), /text\/html/)
     assert.match(await res.text(), /<!DOCTYPE html>/i)
+  })
+
+  it("/ca y /en también responden en Markdown", async () => {
+    for (const ruta of ["/ca", "/en"]) {
+      const res = await pedir(ruta, "text/markdown")
+      assert.equal(res.status, 200)
+      assert.match(res.headers.get("content-type"), /^text\/markdown/)
+      assert.match(await res.text(), /^# Serena/)
+    }
   })
 
   it("q=0 no cuenta como petición de Markdown", async () => {
@@ -145,7 +190,7 @@ describe("archivos para rastreadores", () => {
     assert.equal(res.status, 200)
     assert.match(res.headers.get("content-type"), /xml/)
     assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/)
-    assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
+    assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"[\s>]/)
     assert.match(xml, /<loc>https?:\/\/[^<]+<\/loc>/)
     const lastmod = xml.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]
     assert.ok(lastmod && !Number.isNaN(Date.parse(lastmod)), `lastmod: ${lastmod}`)

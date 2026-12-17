@@ -1,150 +1,303 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Variante dark: sigue al sistema (prefers-color-scheme) y se puede forzar con
+ * data-theme="light" | "dark" en <html>. next-themes pone el atributo antes de
+ * pintar; sin JavaScript manda la media query.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 /* ------------------------------------------------------------------
- * Paleta «A la serena»
- * La tarde, el alpenglow, la hora azul y la noche estrellada.
- * Regla 60-30-10: 60 % fondo · 30 % superficies y texto · 10 % alpenglow.
+ * Paleta A · «Cinturó de Venus»
+ * Modo claro = la tarde (20:12). Modo oscuro = la noche (20:47).
+ * Aquí van los valores del modo claro; el oscuro los redefine más abajo.
  * ------------------------------------------------------------------ */
-@theme {
-    --color-boira: #eef0ea;
-    --color-boira-fosca: #e2e5df;
-    --color-neu: #ffffff;
-    --color-alpenglow-suave: #f7d9d3;
-    --color-alpenglow: #f2a7a0;
-    --color-alpenglow-claro: #f5bdb7;
-    --color-alpenglow-intenso: #e8918a;
-    --color-alpenglow-fosc: #b4655c; /* Alpenglow legible sobre fondo claro (3,7:1) */
-    --color-estel: #f3d9a4;
-    --color-hora-blava: #26324a;
-    --color-nit-clara: #182033;
-    --color-nit: #10151f;
-    --color-nit-tancada: #0b0f17;
+@theme static {
+  --color-bg: #eef0ea;
+  --color-surface: #ffffff;
+  --color-band: #e2e5df;
+  --color-footer: #e2e5df;
+  --color-sunset: #f7d9d3;
+  --color-text: #10151f;
+  --color-text-2: #4f5666;
+  --color-border: #d5d9e0;
+  --color-field: #7a8191;
+  --color-accent: #f2a7a0;
+  --color-accent-hover: #f5bdb7;
+  --color-accent-active: #e8918a;
+  --color-on-accent: #10151f;
+  --color-accent-text: #b4655c; /* Alpenglow legible sobre claro: nunca #F2A7A0 como texto aquí */
+  --color-time: #b4655c;
+  --color-focus: #10151f;
+  --color-disabled-bg: #dfe2e6;
+  --color-disabled-text: #8a909c;
+  --color-serena: #2c2335; /* SERENA gigante */
 
-    /* Estados legales (iguales en los dos modos; siempre con símbolo y texto) */
-    --color-estado-permitido: #2a7f5e;
-    --color-estado-condiciones: #d99a1e;
-    --color-estado-autorizacion: #2f6fb0;
-    --color-estado-prohibido: #c63a30;
-    --color-estado-sin-datos: #767676;
+  /* Estados legales: iguales en los dos modos y siempre con icono + texto.
+     Reservados: la marca no puede ser verde ni roja. */
+  --color-state-ok: #2a7f5e;
+  --color-state-cond: #d99a1e;
+  --color-state-auth: #2f6fb0;
+  --color-state-no: #c63a30;
+  --color-state-nd: #767676;
 
-    /* Logo: cae la noche (desenfoque) → pasa el alpenglow → salen las estrellas */
-    --animate-logo-blur: logo-blur 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    --animate-logo-shine: logo-shine 800ms ease-in-out both;
-    --animate-logo-star: logo-star 650ms ease-in-out both;
+  /* Logo pequeño: cae la noche (desenfoque) → pasa el alpenglow → salen las estrellas */
+  --animate-logo-blur: logo-blur 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-logo-shine: logo-shine 800ms ease-in-out both;
+  --animate-logo-star: logo-star 650ms ease-in-out both;
 
-    @keyframes logo-blur {
-        from {
-            opacity: 0;
-            filter: blur(8px);
-        }
-        to {
-            opacity: 1;
-            filter: blur(0);
-        }
+  @keyframes logo-blur {
+    from {
+      opacity: 0;
+      filter: blur(8px);
     }
-    /* La franja está fuera por la izquierda al 100 % y fuera por la derecha al 0 % */
-    @keyframes logo-shine {
-        from {
-            background-position: 100% 0;
-        }
-        to {
-            background-position: 0% 0;
-        }
+    to {
+      opacity: 1;
+      filter: blur(0);
     }
-    /* Aparece, titila dos veces y se apaga */
-    @keyframes logo-star {
-        0% {
-            opacity: 0;
-            transform: scale(0) rotate(0deg);
-        }
-        25% {
-            opacity: 1;
-            transform: scale(1) rotate(20deg);
-        }
-        45% {
-            opacity: 0.35;
-            transform: scale(0.55) rotate(35deg);
-        }
-        65% {
-            opacity: 1;
-            transform: scale(1) rotate(50deg);
-        }
-        100% {
-            opacity: 0;
-            transform: scale(0) rotate(90deg);
-        }
+  }
+  @keyframes logo-shine {
+    from {
+      background-position: 100% 0;
     }
+    to {
+      background-position: 0% 0;
+    }
+  }
+  @keyframes logo-star {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+    }
+    25% {
+      opacity: 1;
+      transform: scale(1) rotate(20deg);
+    }
+    45% {
+      opacity: 0.35;
+      transform: scale(0.55) rotate(35deg);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1) rotate(50deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0) rotate(90deg);
+    }
+  }
 }
 
+/* Familias de next/font/local (app/fonts.ts) */
 @theme inline {
-    /* Roles propios de Serena (cambian con el modo) */
-    --color-focus: var(--focus);
-    --font-sans: var(--font-sans);
-    --font-serif: var(--font-serif);
-    --color-ring: var(--ring);
-    --color-border: var(--border);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: var(--font-telegraf), system-ui, Arial, sans-serif;
+  --font-serif: var(--font-museum), Georgia, serif;
 }
 
-/* Modo claro: una tarde despejada en la montaña */
+/* ------------------------------------------------------------------
+ * Escena del hero (placeholder hasta que esté la foto): cielo y relieves.
+ * ------------------------------------------------------------------ */
 :root {
-    --background: #eef0ea; /* Boira */
-    --foreground: #10151f; /* Nit */
-    --card: #ffffff; /* Neu */
-    --card-foreground: #10151f;
-
-
-    --muted-foreground: #4f5666;
-    --border: #d5d9e0;
-
-    --focus: #10151f;
-    --ring: #10151f;
-
-    --radius: 0.5rem;
+  --sky-1: #e3d8e4;
+  --sky-2: #efd6d9;
+  --sky-3: var(--color-sunset);
+  --sky-4: #f8e8e2;
+  --scene-mount-top: #d9837a;
+  --scene-mount-bottom: #e8b4ab;
+  --scene-lit: #eea99d;
+  --scene-shade: #a8707a;
+  --scene-far: #edb6ac;
+  --scene-hills-top: #ddcdd7;
+  --scene-hills-bottom: #e8e2e6;
+  color-scheme: light;
 }
 
-/* Modo oscuro: la hora azul y la noche estrellada */
-.dark {
-    --background: #10151f; /* Nit */
-    --foreground: #eef0ea; /* Boira */
-    --card: #182033; /* Nit clara */
-    --card-foreground: #eef0ea;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #15111a;
+    --color-surface: #201a27;
+    --color-band: #2c2335;
+    --color-footer: #0c0a0f;
+    --color-sunset: #3d3a5c;
+    --color-text: #f1ecea;
+    --color-text-2: #b5aabb;
+    --color-border: #3a3046;
+    --color-field: #615270;
+    --color-accent-text: #f2a7a0;
+    --color-time: #f3d9a4;
+    --color-focus: #f3d9a4;
+    --color-disabled-bg: #241e2b;
+    --color-disabled-text: #7d7284;
+    --color-serena: #f1ecea;
 
+    /* Noche: cinturón de Venus (rosa) sobre la sombra de la Tierra (violeta) */
+    --sky-1: #15111a;
+    --sky-2: #241c2c;
+    --sky-3: #5b3f58;
+    --sky-4: var(--color-sunset);
+    --scene-mount-top: #4a3450;
+    --scene-mount-bottom: #2e2438;
+    --scene-lit: #6b4560;
+    --scene-shade: #2a2031;
+    --scene-far: #553a57;
+    --scene-hills-top: #2c2335;
+    --scene-hills-bottom: #1d1723;
+    color-scheme: dark;
+  }
+}
 
-    --muted-foreground: #a9b0be;
-    --border: #2e3a55;
+/* Mismo bloque, para forzar el oscuro con data-theme="dark" */
+:root[data-theme="dark"] {
+  --color-bg: #15111a;
+  --color-surface: #201a27;
+  --color-band: #2c2335;
+  --color-footer: #0c0a0f;
+  --color-sunset: #3d3a5c;
+  --color-text: #f1ecea;
+  --color-text-2: #b5aabb;
+  --color-border: #3a3046;
+  --color-field: #615270;
+  --color-accent-text: #f2a7a0;
+  --color-time: #f3d9a4;
+  --color-focus: #f3d9a4;
+  --color-disabled-bg: #241e2b;
+  --color-disabled-text: #7d7284;
+  --color-serena: #f1ecea;
 
-    --focus: #f3d9a4; /* Estel */
-    --ring: #f3d9a4;
-
+  --sky-1: #15111a;
+  --sky-2: #241c2c;
+  --sky-3: #5b3f58;
+  --sky-4: var(--color-sunset);
+  --scene-mount-top: #4a3450;
+  --scene-mount-bottom: #2e2438;
+  --scene-lit: #6b4560;
+  --scene-shade: #2a2031;
+  --scene-far: #553a57;
+  --scene-hills-top: #2c2335;
+  --scene-hills-bottom: #1d1723;
+  color-scheme: dark;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-    }
   body {
-    @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
-    }
-  /* Foco del teclado: contorno de 2 px separado 3 px (Nit en claro, Estel en oscuro) */
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Foco del teclado: 3 px separado 3 px (Nit en claro, Estel en oscuro) */
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Hero
+ * ------------------------------------------------------------------ */
+@layer components {
+  /*
+   * Zona de imagen. Es un contenedor de tamaño: SERENA se mide con cqw y el
+   * escenario con cqw/cqh, así todo depende de la caja y no de la ventana.
+   */
+  .hero-media {
+    container-type: size;
+    overflow: hidden;
+    /* Si el escenario no llega a cubrir la caja (tablet), arriba asoma el
+       cielo y abajo el fondo */
+    background: linear-gradient(var(--sky-1) 50%, var(--color-bg) 50%);
+    /* Ancho y posición del escenario (se resuelven en los hijos, contra la caja) */
+    --stage-w: max(100cqw, 160cqh);
+    --stage-top: 0px;
+    /* Línea base de SERENA, en fracción del alto del escenario */
+    --serena-base: 0.33;
+  }
+  @media (width >= 40rem) {
+    .hero-media {
+      /* Tablet: la caja es alta; sin límite el escenario se ensancharía y las
+         chinchetas se saldrían por los lados. Se limita y se centra en vertical. */
+      --stage-w: max(100cqw, min(160cqh, 150cqw));
+      --stage-top: calc((100cqh - var(--stage-w) / 1.6) / 2);
+      --serena-base: 0.35;
     }
+  }
+  @media (width >= 64rem) {
+    .hero-media {
+      --stage-w: max(100cqw, 160cqh);
+      --stage-top: 0px;
+      --serena-base: 0.376;
+    }
+  }
+
+  /*
+   * «Escenario»: misma proporción que la escena (16:10), centrado y escalado
+   * para cubrir la caja (ver --stage-w). Las posiciones en % siempre caen en
+   * el mismo punto.
+   */
+  .hero-stage {
+    position: absolute;
+    top: var(--stage-top);
+    left: 50%;
+    translate: -50% 0;
+    width: var(--stage-w);
+    aspect-ratio: 16 / 10;
+  }
+
+  .hero-sky {
+    background: linear-gradient(
+      to bottom,
+      var(--sky-1) 0%,
+      var(--sky-2) 30%,
+      var(--sky-3) 52%,
+      var(--sky-4) 68%
+    );
+  }
+
+  /*
+   * SERENA: texto real. Telegraf (métricas fijadas en fonts.ts): la línea base
+   * queda a 0,7325 em del borde superior de la caja con line-height .8.
+   */
+  .hero-word {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: calc(var(--stage-top) + var(--stage-w) / 1.6 * var(--serena-base) - 0.7325em);
+    font-size: 23.3cqw; /* móvil: entero */
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--color-serena);
+  }
+  @media (width >= 40rem) {
+    .hero-word {
+      font-size: 25.8cqw; /* tablet y escritorio: sobresale igual por los dos lados */
+    }
+  }
+
+  /* Escritorio: degradado sobre la escena. Tablet y móvil: funde a fondo sólido. */
+  .hero-scrim {
+    background: linear-gradient(to bottom, transparent 50%, var(--color-bg) 100%);
+  }
+  @media (width >= 64rem) {
+    .hero-scrim {
+      background: linear-gradient(
+        to bottom,
+        transparent 55%,
+        color-mix(in srgb, var(--color-bg) 88%, transparent) 100%
+      );
+    }
+  }
 }

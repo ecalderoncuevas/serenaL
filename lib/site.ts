@@ -1,5 +1,6 @@
 /**
  * Datos del sitio para metadatos, URLs canónicas, robots, sitemap y JSON-LD.
+ * Los textos (título, descripción) están por idioma en lib/dictionaries.ts.
  *
  * La URL sale de Vercel al compilar (VERCEL_PROJECT_PRODUCTION_URL). Si quieres
  * fijarla a mano, define SITE_URL en las variables de entorno del proyecto.
@@ -14,8 +15,9 @@ function siteUrl() {
 export const site = {
   name: "Serena",
   url: siteUrl(),
-  title: "Serena · Dónde hacer vivac en el Pirineo sin saltarte la ley",
-  description:
-    "Mapa legal de vivac del Pirineo catalán: dónde se puede hacer vivac, plantar la tienda o dormir en refugio, con el estado legal de cada zona, sus condiciones y la fuente oficial.",
-  locale: "es_ES",
+  ogImage: {
+    url: "/images/Background_Home.jpg",
+    width: 2400,
+    height: 1600,
+  },
 }

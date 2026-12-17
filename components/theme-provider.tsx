@@ -3,13 +3,17 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
+/**
+ * Modo claro / oscuro. Sigue al sistema y escribe data-theme en <html>, que
+ * es lo que leen los tokens de globals.css. La tecla «d» alterna el modo.
+ */
 function ThemeProvider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
-      attribute="class"
+      attribute="data-theme"
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
