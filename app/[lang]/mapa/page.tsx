@@ -2,12 +2,14 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { Navbar } from "@/components/layout/Navbar"
+import { MapSearch } from "@/components/map/MapSearch"
 import { getDictionary } from "@/lib/dictionaries"
 import { hasLocale, localePath } from "@/lib/i18n"
 
 /**
- * Destino provisional del buscador y de «Explorar el mapa» (GET /mapa?q=…)
- * mientras no exista el mapa. No se indexa.
+ * Mapa (provisional mientras no exista): destino de «Explora el mapa», del
+ * menú y de las chinchetas (?spot=…). El buscador se ve nada más entrar
+ * (GET /mapa?q=…). No se indexa.
  */
 type Props = {
   params: Promise<{ lang: string }>
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   if (!hasLocale(lang)) notFound()
   const t = getDictionary(lang)
   return {
-    title: t.nav.map,
+    title: t.nav.map.title,
     robots: { index: false, follow: true },
     alternates: { canonical: localePath(lang, "/mapa") },
   }
@@ -35,8 +37,9 @@ export default async function MapaPage({ params, searchParams }: Props) {
   return (
     <>
       <Navbar lang={lang} t={t} path="/mapa" logo />
-      <main className="mx-auto w-full max-w-2xl px-4 pt-32 pb-20 sm:px-8">
-        <h1 className="font-serif text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-none text-balance">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-28 pb-20 sm:px-8">
+        <MapSearch lang={lang} t={t} defaultValue={busqueda} />
+        <h1 className="mt-12 font-serif text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-none text-balance">
           {t.map.title}
         </h1>
         {busqueda && (

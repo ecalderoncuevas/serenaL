@@ -1,124 +1,153 @@
+import { getImageProps, type StaticImageData } from "next/image"
+import { preload } from "react-dom"
+
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Locale } from "@/lib/i18n"
+import nocheCrestaMovil from "@/public/images/hero/hero-noche-cresta-movil.png"
+import nocheCresta from "@/public/images/hero/hero-noche-cresta.png"
+import nocheMovil from "@/public/images/hero/hero-noche-movil.jpg"
+import noche from "@/public/images/hero/hero-noche.jpg"
+import tardeCrestaMovil from "@/public/images/hero/hero-tarde-cresta-movil.png"
+import tardeCresta from "@/public/images/hero/hero-tarde-cresta.png"
+import tardeMovil from "@/public/images/hero/hero-tarde-movil.jpg"
+import tarde from "@/public/images/hero/hero-tarde.jpg"
 
-import type { HeroSpot } from "./hero-spot"
+import { heroScene, type HeroPin } from "./hero-spot"
 import { HeroClock } from "./HeroClock"
-import { HeroPins } from "./HeroPins"
+import { HERO_DESKTOP, HERO_MOBILE, type HeroArt, type HeroLayer } from "./hero-art"
+import { HeroMedia } from "./HeroMedia"
+import { HeroPins, type PinView } from "./HeroPins"
 
 /**
- * Escena del hero, de atrás hacia delante:
- *   z-0  cielo
- *   z-1  SERENA (texto real; es el logo y enlaza a inicio)
- *   z-2  cresta: tapa la parte baja de SERENA
- *   z-3  scrim (legibilidad)
- *   z-4  hora y chinchetas
- *
- * Placeholder hasta que esté la foto: cielo en degradado y relieves en SVG
- * con los colores del modo. Con la foto definitiva, el cielo pasa a ser el
- * póster (<Image preload>) y la cresta, la misma foto recortada con
- * transparencia; las dos dentro de .hero-stage con object-fit: cover.
- *
- * Escritorio: ocupa todo el hero. Tablet: el alto que deja libre el
- * contenido (~55–62 %). Móvil: hasta 470 px, menos en pantallas bajas para
- * que H1, buscador y CTA queden por encima del pliegue.
+ * Imágenes del hero: son el LCP de la página, así que van con prioridad alta y
+ * sin lazy. Cada una tiene dos recortes (art direction con <picture>):
+ *   - escritorio y tablet (≥ 640 px): la foto completa, 2560 × 1607;
+ *   - móvil: el recorte vertical centrado en el collado, 1334 × 1607
+ *     (empieza en el píxel 709 de la foto completa; ver .hero-img en globals.css).
+ * `sizes="100vw"` y calidad 70; next.config sirve AVIF o WebP.
  */
-export function HeroScene({
-  lang,
-  t,
-  spot,
-}: {
-  lang: Locale
-  t: Dictionary
-  spot: HeroSpot
-}) {
-  return (
-    <div className="hero-media relative isolate h-[clamp(300px,50svh,470px)] sm:h-auto sm:min-h-[50svh] sm:flex-1 lg:absolute lg:inset-0 lg:min-h-0">
-      <div aria-hidden className="hero-stage hero-sky" />
+const common = {
+  alt: "",
+  sizes: "100vw",
+  quality: 70,
+  loading: "eager",
+  fetchPriority: "high",
+} as const
 
-      <a
-        href={localePath(lang)}
-        aria-label={t.hero.home}
-        translate="no"
-        className="hero-word z-1 font-sans"
-      >
-        SERENA
-      </a>
+function art(desktop: StaticImageData, mobile: StaticImageData): HeroArt {
+  return {
+    desktop: getImageProps({ ...common, src: desktop }).props,
+    mobile: getImageProps({ ...common, src: mobile }).props,
+  }
+}
 
-      <div aria-hidden className="hero-stage pointer-events-none z-2">
-        <Ridge />
-      </div>
-
-      <div aria-hidden className="hero-scrim pointer-events-none absolute inset-0 z-3" />
-
-      <div className="hero-stage pointer-events-none z-4">
-        <HeroClock label={t.hero.sunset} clock={spot.clock} />
-        <HeroPins pins={spot.pins} states={t.states} />
-      </div>
-    </div>
-  )
+const day: HeroLayer = {
+  photo: art(tarde, tardeMovil),
+  crest: art(tardeCresta, tardeCrestaMovil),
+}
+const night: HeroLayer = {
+  photo: art(noche, nocheMovil),
+  crest: art(nocheCresta, nocheCrestaMovil),
 }
 
 /**
- * Relieves del mockup (escena de 1440 × 900): dos cumbres con un collado en
- * el centro para la hora, caras iluminadas por el alpenglow y en sombra, y
- * dos bandas de colinas que funden con el fondo.
+ * Precarga en el <head>: una por modo y tamaño, cada una con su media query,
+ * así el navegador solo pide la foto y la cresta que va a pintar.
  */
-function Ridge() {
+function preloadHero() {
+  const scheme = { day: "(prefers-color-scheme: light)", night: "(prefers-color-scheme: dark)" }
+  for (const [mode, layer] of [
+    ["day", day],
+    ["night", night],
+  ] as const) {
+    for (const img of [layer.photo, layer.crest]) {
+      for (const [size, media] of [
+        ["desktop", HERO_DESKTOP],
+        ["mobile", HERO_MOBILE],
+      ] as const) {
+        const { src, srcSet, sizes } = img[size]
+        if (typeof src !== "string") continue
+        preload(src, {
+          as: "image",
+          imageSrcSet: srcSet,
+          imageSizes: sizes,
+          fetchPriority: "high",
+          media: `${scheme[mode]} and ${media}`,
+        })
+      }
+    }
+  }
+}
+
+/**
+ * Escena del hero: lo que ve alguien de vivac mirando al este al atardecer.
+ * Tarde (modo claro, 20:12) y noche (modo oscuro, 20:47): la misma vista unos
+ * minutos después. De atrás hacia delante:
+ *
+ *   foto completa (cielo) → SERENA → cresta recortada → bruma → hora y chinchetas
+ *
+ * Las cuatro imágenes se colocan igual dentro de .hero-stage (mismo ancho,
+ * ancladas arriba, sin deformar), así la cresta cae justo encima de su foto.
+ * El collado va siempre en el centro de la ventana.
+ */
+export function HeroScene({ lang, t }: { lang: Locale; t: Dictionary }) {
+  const scene = heroScene
+  preloadHero()
   return (
-    <svg
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="none"
-      className="absolute inset-0 size-full"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id="ridge-mount" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.25" style={{ stopColor: "var(--scene-mount-top)" }} />
-          <stop offset="1" style={{ stopColor: "var(--scene-mount-bottom)" }} />
-        </linearGradient>
-        <linearGradient id="ridge-hills" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: "var(--scene-hills-top)" }} />
-          <stop offset="1" style={{ stopColor: "var(--scene-hills-bottom)" }} />
-        </linearGradient>
-        <linearGradient id="ridge-ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: "var(--scene-hills-bottom)" }} />
-          <stop offset="0.6" style={{ stopColor: "var(--color-bg)" }} />
-        </linearGradient>
-      </defs>
-
-      {/* Cresta lejana a la derecha */}
-      <path d="M1268 503 L1296 430 L1440 410 L1440 503 Z" style={{ fill: "var(--scene-far)" }} />
-
-      {/* Macizo: hombro izquierdo, cumbre, collado (720, 448), cumbre, cresta */}
-      <path
-        d="M0 575 L70 552 L200 494 L330 388 L447 252 L505 296 L562 280 L676 422 L720 448 L778 414 L893 243 L950 290 L1007 270 L1080 358 L1296 430 L1440 410 L1440 660 L0 660 Z"
-        style={{ fill: "url(#ridge-mount)" }}
-      />
-
-      {/* Caras al alpenglow */}
-      <path d="M318 432 L447 252 L404 450 Z" style={{ fill: "var(--scene-lit)" }} />
-      <path d="M793 438 L893 243 L866 450 Z" style={{ fill: "var(--scene-lit)" }} />
-      <path d="M1007 270 L1080 358 L1050 450 L982 400 Z" style={{ fill: "var(--scene-lit)" }} />
-
-      {/* Caras en sombra */}
-      <path
-        d="M447 252 L505 296 L562 280 L576 405 L475 432 Z"
-        style={{ fill: "var(--scene-shade)" }}
-      />
-      <path
-        d="M893 243 L950 290 L1007 270 L980 415 L907 432 Z"
-        style={{ fill: "var(--scene-shade)" }}
-      />
-
-      {/* Colinas */}
-      <path
-        d="M0 598 L145 556 L420 600 L632 594 L805 628 L1050 594 L1440 558 L1440 900 L0 900 Z"
-        style={{ fill: "url(#ridge-hills)" }}
-      />
-      <path
-        d="M0 722 L250 710 L500 724 L720 738 L1000 712 L1440 704 L1440 900 L0 900 Z"
-        style={{ fill: "url(#ridge-ground)" }}
-      />
-    </svg>
+    <HeroMedia
+      className="relative isolate h-[clamp(300px,50svh,470px)] sm:h-auto sm:min-h-[50svh] sm:flex-1 lg:absolute lg:inset-0 lg:min-h-0"
+      day={day}
+      night={night}
+      word={
+        <a
+          href={localePath(lang)}
+          aria-label={t.hero.home}
+          translate="no"
+          className="hero-word z-1 font-sans"
+        >
+          SERENA
+        </a>
+      }
+      overlay={
+        <div className="hero-stage pointer-events-none z-4">
+          <HeroClock label={t.hero.sunset} clock={scene.clock} />
+          <HeroPins pins={scene.pins.map((pin) => pinView(pin, lang, t))} />
+        </div>
+      }
+    />
   )
+}
+
+/** Mini ficha de una chincheta, con el idioma, las fechas y los números ya formateados. */
+function pinView({ spot, x, y, align }: HeroPin, lang: Locale, t: Dictionary): PinView {
+  const fecha = new Intl.DateTimeFormat(lang, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(spot.verifiedAt))
+
+  const rows: PinView["rows"] = []
+  if (spot.minAltitude !== undefined)
+    rows.push({
+      label: t.pin.altitude,
+      value: `${new Intl.NumberFormat(lang).format(spot.minAltitude)} m`,
+    })
+  if (spot.hours) rows.push({ label: t.pin.hours, value: spot.hours })
+  if (spot.nights !== undefined) rows.push({ label: t.pin.nights, value: String(spot.nights) })
+  rows.push({ label: t.pin.verified, value: fecha, dateTime: spot.verifiedAt })
+
+  const mapa = localePath(lang, "/mapa")
+  return {
+    x,
+    y,
+    align,
+    state: spot.state,
+    stateLabel: t.states[spot.state].label,
+    name: spot.name ?? t.pin.sample,
+    area: spot.area,
+    rows,
+    href: spot.slug ? `${mapa}?spot=${spot.slug}` : mapa,
+    more: t.pin.more,
+  }
 }

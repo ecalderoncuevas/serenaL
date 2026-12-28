@@ -41,6 +41,7 @@
   --color-disabled-bg: #dfe2e6;
   --color-disabled-text: #8a909c;
   --color-serena: #2c2335; /* SERENA gigante */
+  --color-water: #bccdd8; /* lagos de las miniaturas del mapa */
 
   /* Estados legales: iguales en los dos modos y siempre con icono + texto.
      Reservados: la marca no puede ser verde ni roja. */
@@ -103,21 +104,7 @@
   --font-serif: var(--font-museum), Georgia, serif;
 }
 
-/* ------------------------------------------------------------------
- * Escena del hero (placeholder hasta que esté la foto): cielo y relieves.
- * ------------------------------------------------------------------ */
 :root {
-  --sky-1: #e3d8e4;
-  --sky-2: #efd6d9;
-  --sky-3: var(--color-sunset);
-  --sky-4: #f8e8e2;
-  --scene-mount-top: #d9837a;
-  --scene-mount-bottom: #e8b4ab;
-  --scene-lit: #eea99d;
-  --scene-shade: #a8707a;
-  --scene-far: #edb6ac;
-  --scene-hills-top: #ddcdd7;
-  --scene-hills-bottom: #e8e2e6;
   color-scheme: light;
 }
 
@@ -138,19 +125,7 @@
     --color-disabled-bg: #241e2b;
     --color-disabled-text: #7d7284;
     --color-serena: #f1ecea;
-
-    /* Noche: cinturón de Venus (rosa) sobre la sombra de la Tierra (violeta) */
-    --sky-1: #15111a;
-    --sky-2: #241c2c;
-    --sky-3: #5b3f58;
-    --sky-4: var(--color-sunset);
-    --scene-mount-top: #4a3450;
-    --scene-mount-bottom: #2e2438;
-    --scene-lit: #6b4560;
-    --scene-shade: #2a2031;
-    --scene-far: #553a57;
-    --scene-hills-top: #2c2335;
-    --scene-hills-bottom: #1d1723;
+    --color-water: #34405a;
     color-scheme: dark;
   }
 }
@@ -172,18 +147,7 @@
   --color-disabled-bg: #241e2b;
   --color-disabled-text: #7d7284;
   --color-serena: #f1ecea;
-
-  --sky-1: #15111a;
-  --sky-2: #241c2c;
-  --sky-3: #5b3f58;
-  --sky-4: var(--color-sunset);
-  --scene-mount-top: #4a3450;
-  --scene-mount-bottom: #2e2438;
-  --scene-lit: #6b4560;
-  --scene-shade: #2a2031;
-  --scene-far: #553a57;
-  --scene-hills-top: #2c2335;
-  --scene-hills-bottom: #1d1723;
+  --color-water: #34405a;
   color-scheme: dark;
 }
 
@@ -204,75 +168,141 @@
 }
 
 /* ------------------------------------------------------------------
- * Hero
+ * Hero · escena (ver components/home/hero/HeroMedia.tsx)
+ *
+ * Cuatro imágenes de 2560 × 1607: foto completa y cresta recortada de la
+ * tarde y de la noche. Todas van igual: mismo ancho, ancladas arriba, alto
+ * proporcional. Así la cresta coincide al píxel con su foto. En móvil se sirve
+ * un recorte vertical de cada una (1334 × 1607), colocado en su sitio.
  * ------------------------------------------------------------------ */
+
+/* Color de la bruma, registrado para que el cambio de modo funda en vez de saltar */
+@property --hero-fog {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 @layer components {
   /*
-   * Zona de imagen. Es un contenedor de tamaño: SERENA se mide con cqw y el
-   * escenario con cqw/cqh, así todo depende de la caja y no de la ventana.
+   * Caja de la escena. Es un contenedor de tamaño: el escenario y SERENA se
+   * miden con cqw/cqh contra la caja, no contra la ventana.
    */
   .hero-media {
     container-type: size;
     overflow: hidden;
-    /* Si el escenario no llega a cubrir la caja (tablet), arriba asoma el
-       cielo y abajo el fondo */
-    background: linear-gradient(var(--sky-1) 50%, var(--color-bg) 50%);
-    /* Ancho y posición del escenario (se resuelven en los hijos, contra la caja) */
-    --stage-w: max(100cqw, 160cqh);
-    --stage-top: 0px;
-    /* Línea base de SERENA, en fracción del alto del escenario */
-    --serena-base: 0.33;
+    /* Mientras carga la foto: el color del modo, nunca blanco */
+    background: var(--color-bg);
+
+    --hero-fade: 0.9s;
+
+    /* Puntos de la foto, en fracción de su ancho / alto (medidos en la cresta) */
+    --collado-x: 0.538; /* el collado está un poco a la derecha del centro de la foto */
+    --cumbre-y: 0.2551; /* cumbre más alta (la izquierda) */
+
+    /*
+     * Ancho del escenario («cover» anclado arriba, con el collado en el centro
+     * de la caja). Con el collado al 53,8 %, la foto solo llega a los dos bordes
+     * si mide al menos 50 / (1 − 0,538) = 108,2 cqw.
+     *   Móvil: más ancho que alto, para que las cumbres bajen y quede cielo
+     *   para SERENA bajo el menú; con 215 cqw como mucho asoman las dos cumbres.
+     *   Tablet: hasta 150 cqw, con los dos picos enteros.
+     */
+    --stage-w: min(max(200cqw, 159.3cqh), 215cqw);
+    --stage-h: calc(var(--stage-w) * 1607 / 2560);
+
+    /* Cuánto tapa la cumbre más alta a SERENA, en fracción de las mayúsculas (máx. 1/3) */
+    --serena-bite: 0.32;
   }
   @media (width >= 40rem) {
     .hero-media {
-      /* Tablet: la caja es alta; sin límite el escenario se ensancharía y las
-         chinchetas se saldrían por los lados. Se limita y se centra en vertical. */
-      --stage-w: max(100cqw, min(160cqh, 150cqw));
-      --stage-top: calc((100cqh - var(--stage-w) / 1.6) / 2);
-      --serena-base: 0.35;
+      --stage-w: min(max(108.2cqw, 159.3cqh), 150cqw);
     }
   }
   @media (width >= 64rem) {
     .hero-media {
-      --stage-w: max(100cqw, 160cqh);
-      --stage-top: 0px;
-      --serena-base: 0.376;
+      --stage-w: max(108.2cqw, 159.3cqh);
+    }
+  }
+
+  /* «Escenario»: la caja de la foto. Las posiciones en % caen siempre en el mismo punto. */
+  .hero-stage {
+    position: absolute;
+    top: 0;
+    left: calc(50cqw - var(--collado-x) * var(--stage-w));
+    width: var(--stage-w);
+    height: var(--stage-h);
+  }
+
+  /* Cada imagen ocupa el ancho del escenario y conserva su proporción */
+  .hero-img {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  /*
+   * Móvil: se sirve el recorte vertical (1334 × 1607), que empieza en el píxel
+   * 709 de la foto completa. Se coloca justo ahí dentro del escenario, con la
+   * misma escala: la composición no cambia, solo pesa menos.
+   * La media query es la misma que la del <picture> (HeroMedia.tsx).
+   */
+  @media (max-width: 639.98px) {
+    .hero-img {
+      left: calc(709 / 2560 * 100%);
+      width: calc(1334 / 2560 * 100%);
+    }
+  }
+  .hero-media[data-day-ready] .hero-day .hero-img,
+  .hero-media[data-night-ready] .hero-night .hero-img {
+    opacity: 1;
+  }
+
+  /*
+   * Cambio de modo: «pasan unos minutos». La noche va encima y funde en
+   * --hero-fade; la tarde sigue debajo hasta que la noche está entera (y al
+   * volver aparece al momento, debajo de la noche que se desvanece). El modo
+   * inactivo queda en display: none, así su imagen (lazy) no se descarga antes
+   * de tiempo.
+   */
+  .hero-day {
+    transition: display var(--hero-fade) allow-discrete;
+
+    @variant dark {
+      display: none;
+    }
+  }
+  .hero-night {
+    display: none;
+    opacity: 0;
+    transition:
+      opacity var(--hero-fade) ease,
+      display var(--hero-fade) allow-discrete;
+
+    @variant dark {
+      display: block;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
     }
   }
 
   /*
-   * «Escenario»: misma proporción que la escena (16:10), centrado y escalado
-   * para cubrir la caja (ver --stage-w). Las posiciones en % siempre caen en
-   * el mismo punto.
-   */
-  .hero-stage {
-    position: absolute;
-    top: var(--stage-top);
-    left: 50%;
-    translate: -50% 0;
-    width: var(--stage-w);
-    aspect-ratio: 16 / 10;
-  }
-
-  .hero-sky {
-    background: linear-gradient(
-      to bottom,
-      var(--sky-1) 0%,
-      var(--sky-2) 30%,
-      var(--sky-3) 52%,
-      var(--sky-4) 68%
-    );
-  }
-
-  /*
-   * SERENA: texto real. Telegraf (métricas fijadas en fonts.ts): la línea base
-   * queda a 0,7325 em del borde superior de la caja con line-height .8.
+   * SERENA: texto real, en el cielo y detrás de la cresta. La línea base cae
+   * bajo la cumbre más alta lo justo para que esta tape --serena-bite de las
+   * mayúsculas (Telegraf Ultrabold: 0,665 em; con line-height .8 la línea base
+   * queda a 0,7325 em del borde superior de la caja; métricas en fonts.ts).
    */
   .hero-word {
     position: absolute;
     left: 50%;
     translate: -50% 0;
-    top: calc(var(--stage-top) + var(--stage-w) / 1.6 * var(--serena-base) - 0.7325em);
+    top: calc(var(--stage-h) * var(--cumbre-y) + (var(--serena-bite) * 0.665 - 0.7325) * 1em);
     font-size: 23.3cqw; /* móvil: entero */
     font-weight: 800;
     line-height: 0.8;
@@ -280,6 +310,7 @@
     text-align: center;
     white-space: nowrap;
     color: var(--color-serena);
+    transition: color var(--hero-fade) ease;
   }
   @media (width >= 40rem) {
     .hero-word {
@@ -287,17 +318,155 @@
     }
   }
 
-  /* Escritorio: degradado sobre la escena. Tablet y móvil: funde a fondo sólido. */
+  /*
+   * Bruma: sube desde abajo y funde la foto con el color de la página (niebla
+   * clara o noche violeta, nunca negro ni gris).
+   * Móvil y tablet: fondo sólido antes de que empiecen los textos (que se
+   * montan 4 / 7 rem sobre la caja). Escritorio: desde media altura hasta
+   * casi sólido abajo, con el lago intuyéndose.
+   */
   .hero-scrim {
-    background: linear-gradient(to bottom, transparent 50%, var(--color-bg) 100%);
+    --hero-fog: var(--color-bg);
+    --fog-from: 38%;
+    /* Sólido antes de los textos y, como muy tarde, donde acaba la foto */
+    --fog-to: min(calc(100% - 4rem), var(--stage-h));
+    transition: --hero-fog var(--hero-fade) ease;
+    background: linear-gradient(
+      to bottom,
+      transparent var(--fog-from),
+      color-mix(in srgb, var(--hero-fog) 30%, transparent)
+        calc(var(--fog-from) + (var(--fog-to) - var(--fog-from)) * 0.4),
+      color-mix(in srgb, var(--hero-fog) 72%, transparent)
+        calc(var(--fog-from) + (var(--fog-to) - var(--fog-from)) * 0.72),
+      var(--hero-fog) var(--fog-to)
+    );
+  }
+  @media (width >= 40rem) {
+    .hero-scrim {
+      --fog-to: min(calc(100% - 7rem), var(--stage-h));
+    }
   }
   @media (width >= 64rem) {
     .hero-scrim {
       background: linear-gradient(
         to bottom,
-        transparent 55%,
-        color-mix(in srgb, var(--color-bg) 88%, transparent) 100%
+        transparent 50%,
+        color-mix(in srgb, var(--hero-fog) 32%, transparent) 62%,
+        color-mix(in srgb, var(--hero-fog) 70%, transparent) 74%,
+        color-mix(in srgb, var(--hero-fog) 84%, transparent) 86%,
+        color-mix(in srgb, var(--hero-fog) 93%, transparent) 100%
       );
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Píldoras de la cabecera (menú e idioma): la píldora y su desplegable son
+ * un único bloque con un solo fondo que crece. Coreografía inspirada en el
+ * lookbook de Quechua: el bloque se abre con expo-out (1 s; se cierra en
+ * 0,7 s), las esquinas se ajustan, los textos suben desde una máscara uno
+ * tras otro y las miniaturas crecen girando. Ver components/layout/HeaderPill.tsx.
+ * ------------------------------------------------------------------ */
+@layer components {
+  .hpill {
+    --hp-in: 1s;
+    --hp-out: 0.7s;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* El fondo del bloque: semitransparente cerrado, casi opaco abierto */
+  .hpill-bg {
+    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+    border-radius: 22px;
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    backdrop-filter: blur(14px);
+    transition:
+      border-radius var(--hp-out) var(--ease-expo),
+      background-color var(--hp-out) var(--ease-expo);
+  }
+  .hpill:not([data-open]):hover .hpill-bg {
+    background: var(--color-surface);
+  }
+  .hpill[data-open] .hpill-bg {
+    border-radius: 26px;
+    background: color-mix(in oklab, var(--color-surface) 96%, transparent);
+    transition-duration: var(--hp-in);
+  }
+
+  /* Lo que se despliega: crece en ancho (0 → --hp-w) y en alto (0fr → 1fr) */
+  .hpill-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 0;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--hp-out) var(--ease-expo),
+      width var(--hp-out) var(--ease-expo);
+  }
+  .hpill-wrap > * {
+    min-height: 0;
+    width: var(--hp-w);
+  }
+  .hpill[data-open] .hpill-wrap {
+    grid-template-rows: 1fr;
+    width: var(--hp-w);
+    transition-duration: var(--hp-in);
+  }
+
+  /* Textos que suben desde una máscara, escalonados con --i */
+  .hpill-mask {
+    display: block;
+    overflow: hidden;
+  }
+  .hpill-rise {
+    display: block;
+    translate: 0 110%;
+    transition: translate 0.45s var(--ease-snap);
+  }
+  .hpill[data-open] .hpill-rise {
+    translate: 0 0;
+    transition-duration: 0.8s;
+    transition-delay: calc(0.1s + var(--i, 0) * var(--hp-stagger, 0.08s));
+  }
+
+  /* Miniaturas: crecen girando; su imagen se asienta desde 1,2 */
+  .hpill-thumb {
+    scale: 0;
+    rotate: 10deg;
+    transition:
+      scale 0.45s var(--ease-snap),
+      rotate 0.45s var(--ease-snap);
+  }
+  .hpill-thumb > * {
+    scale: 1.2;
+    transition: scale 0.45s var(--ease-snap);
+  }
+  .hpill[data-open] .hpill-thumb,
+  .hpill[data-open] .hpill-thumb > * {
+    scale: 1;
+    rotate: 0deg;
+    transition-duration: 0.7s;
+    transition-delay: calc(0.1s + var(--i, 0) * var(--hp-stagger, 0.08s));
+  }
+
+  /* Icono de la píldora: los puntos del menú giran 90°, la flecha del idioma 180° */
+  .hpill-icon {
+    transition: rotate 0.6s var(--ease-io);
+  }
+  .hpill[data-open] .hpill-icon {
+    rotate: 90deg;
+  }
+  .hpill[data-open] .hpill-icon-flip {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hpill,
+    .hpill * {
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
     }
   }
 }

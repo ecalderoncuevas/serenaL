@@ -31,7 +31,7 @@ function homeMarkdown(lang: Locale) {
 
 > ${t.meta.description}
 
-${t.hero.subtitle}
+${t.meta.summary}
 
 ## ${t.about.title} Serena
 

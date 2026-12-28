@@ -3,18 +3,13 @@ import { CircleCheckIcon } from "lucide-react"
 import type { Dictionary } from "@/lib/dictionaries"
 import { cn } from "@/lib/utils"
 
-/** Sello de fiabilidad: «Fuentes oficiales · Fecha de revisión en cada zona». */
+/** Sello de fiabilidad, como línea de texto sin caja: «✓ Fuentes oficiales · Revisión fechada en cada zona». */
 export function TrustBadge({ t, className }: { t: Dictionary; className?: string }) {
   return (
-    <p
-      className={cn(
-        "inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-surface/85 py-1.5 pr-4 pl-2 text-[13px] leading-tight sm:text-sm",
-        className
-      )}
-    >
-      <CircleCheckIcon aria-hidden className="size-5 shrink-0 text-accent-text" />
+    <p className={cn("flex items-start gap-2 text-sm leading-snug sm:text-[15px]", className)}>
+      <CircleCheckIcon aria-hidden className="mt-px size-[18px] shrink-0 text-accent-text" />
       <span>
-        <strong className="font-semibold">{t.hero.trustStrong}</strong>
+        <strong className="font-extrabold">{t.hero.trustStrong}</strong>
         <span aria-hidden> · </span>
         <span className="sr-only">. </span>
         <span className="text-text-2">{t.hero.trustRest}</span>
