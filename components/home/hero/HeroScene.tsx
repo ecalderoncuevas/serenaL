@@ -1,28 +1,81 @@
 import { getImageProps, type StaticImageData } from "next/image"
+import { preload } from "react-dom"
 
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Locale } from "@/lib/i18n"
+import nocheCrestaMovil from "@/public/images/hero/hero-noche-cresta-movil.png"
 import nocheCresta from "@/public/images/hero/hero-noche-cresta.png"
+import nocheMovil from "@/public/images/hero/hero-noche-movil.jpg"
 import noche from "@/public/images/hero/hero-noche.jpg"
+import tardeCrestaMovil from "@/public/images/hero/hero-tarde-cresta-movil.png"
 import tardeCresta from "@/public/images/hero/hero-tarde-cresta.png"
+import tardeMovil from "@/public/images/hero/hero-tarde-movil.jpg"
 import tarde from "@/public/images/hero/hero-tarde.jpg"
 
 import { heroScene, type HeroPin } from "./hero-spot"
 import { HeroClock } from "./HeroClock"
-import { HeroMedia, type HeroLayer } from "./HeroMedia"
+import { HERO_DESKTOP, HERO_MOBILE, type HeroArt, type HeroLayer } from "./hero-art"
+import { HeroMedia } from "./HeroMedia"
 import { HeroPins, type PinView } from "./HeroPins"
 
 /**
- * Ancho del escenario respecto a la ventana (ver --stage-w en globals.css):
- * móvil hasta 215 %, tablet hasta 150 %, escritorio ~108–125 %.
+ * Imágenes del hero: son el LCP de la página, así que van con prioridad alta y
+ * sin lazy. Cada una tiene dos recortes (art direction con <picture>):
+ *   - escritorio y tablet (≥ 640 px): la foto completa, 2560 × 1607;
+ *   - móvil: el recorte vertical centrado en el collado, 1334 × 1607
+ *     (empieza en el píxel 709 de la foto completa; ver .hero-img en globals.css).
+ * `sizes="100vw"` y calidad 70; next.config sirve AVIF o WebP.
  */
-const sizes = "(max-width: 639px) 215vw, (max-width: 1023px) 150vw, 125vw"
+const common = {
+  alt: "",
+  sizes: "100vw",
+  quality: 70,
+  loading: "eager",
+  fetchPriority: "high",
+} as const
 
-function layer(photo: StaticImageData, crest: StaticImageData): HeroLayer {
-  const common = { alt: "", sizes, quality: 80, fetchPriority: "high" } as const
+function art(desktop: StaticImageData, mobile: StaticImageData): HeroArt {
   return {
-    photo: getImageProps({ ...common, src: photo }).props,
-    crest: getImageProps({ ...common, src: crest }).props,
+    desktop: getImageProps({ ...common, src: desktop }).props,
+    mobile: getImageProps({ ...common, src: mobile }).props,
+  }
+}
+
+const day: HeroLayer = {
+  photo: art(tarde, tardeMovil),
+  crest: art(tardeCresta, tardeCrestaMovil),
+}
+const night: HeroLayer = {
+  photo: art(noche, nocheMovil),
+  crest: art(nocheCresta, nocheCrestaMovil),
+}
+
+/**
+ * Precarga en el <head>: una por modo y tamaño, cada una con su media query,
+ * así el navegador solo pide la foto y la cresta que va a pintar.
+ */
+function preloadHero() {
+  const scheme = { day: "(prefers-color-scheme: light)", night: "(prefers-color-scheme: dark)" }
+  for (const [mode, layer] of [
+    ["day", day],
+    ["night", night],
+  ] as const) {
+    for (const img of [layer.photo, layer.crest]) {
+      for (const [size, media] of [
+        ["desktop", HERO_DESKTOP],
+        ["mobile", HERO_MOBILE],
+      ] as const) {
+        const { src, srcSet, sizes } = img[size]
+        if (typeof src !== "string") continue
+        preload(src, {
+          as: "image",
+          imageSrcSet: srcSet,
+          imageSizes: sizes,
+          fetchPriority: "high",
+          media: `${scheme[mode]} and ${media}`,
+        })
+      }
+    }
   }
 }
 
@@ -39,11 +92,12 @@ function layer(photo: StaticImageData, crest: StaticImageData): HeroLayer {
  */
 export function HeroScene({ lang, t }: { lang: Locale; t: Dictionary }) {
   const scene = heroScene
+  preloadHero()
   return (
     <HeroMedia
       className="relative isolate h-[clamp(300px,50svh,470px)] sm:h-auto sm:min-h-[50svh] sm:flex-1 lg:absolute lg:inset-0 lg:min-h-0"
-      day={layer(tarde, tardeCresta)}
-      night={layer(noche, nocheCresta)}
+      day={day}
+      night={night}
       word={
         <a
           href={localePath(lang)}

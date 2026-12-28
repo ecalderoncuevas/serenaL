@@ -51,10 +51,10 @@ export type HeroScene = {
 export const heroScene: HeroScene = {
   clock: { day: "20:12", night: "20:47" },
   pins: [
-    // Ladera del pico izquierdo
+    // Ladera del pico izquierdo (cresta en y 34,2 %): el punto, justo debajo, en la roca
     {
-      x: 27,
-      y: 41,
+      x: 25,
+      y: 36.2,
       align: "start",
       spot: {
         sample: true,
@@ -65,10 +65,10 @@ export const heroScene: HeroScene = {
         verifiedAt: "2026-11-03",
       },
     },
-    // Ladera del pico derecho
+    // Ladera del pico derecho (cresta en y 34,1 %)
     {
-      x: 76,
-      y: 41,
+      x: 74,
+      y: 36.1,
       align: "end",
       spot: {
         slug: "estany-de-sant-maurici",
@@ -81,10 +81,10 @@ export const heroScene: HeroScene = {
         verifiedAt: "2026-11-03",
       },
     },
-    // Hombro bajo de la derecha
+    // Hombro bajo de la derecha (cresta en y 41,4 %)
     {
-      x: 91.5,
-      y: 52,
+      x: 90,
+      y: 43.4,
       align: "end",
       spot: { sample: true, state: "no", verifiedAt: "2026-11-03" },
     },

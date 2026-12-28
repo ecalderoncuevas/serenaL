@@ -170,9 +170,10 @@
 /* ------------------------------------------------------------------
  * Hero · escena (ver components/home/hero/HeroMedia.tsx)
  *
- * Cuatro imágenes de 2560 × 1607 (noche 1604): foto completa y cresta
- * recortada de la tarde y de la noche. Todas van igual: mismo ancho, ancladas
- * arriba, alto proporcional. Así la cresta coincide al píxel con su foto.
+ * Cuatro imágenes de 2560 × 1607: foto completa y cresta recortada de la
+ * tarde y de la noche. Todas van igual: mismo ancho, ancladas arriba, alto
+ * proporcional. Así la cresta coincide al píxel con su foto. En móvil se sirve
+ * un recorte vertical de cada una (1334 × 1607), colocado en su sitio.
  * ------------------------------------------------------------------ */
 
 /* Color de la bruma, registrado para que el cambio de modo funda en vez de saltar */
@@ -196,13 +197,13 @@
     --hero-fade: 0.9s;
 
     /* Puntos de la foto, en fracción de su ancho / alto (medidos en la cresta) */
-    --collado-x: 0.537; /* el collado está un poco a la derecha del centro de la foto */
+    --collado-x: 0.538; /* el collado está un poco a la derecha del centro de la foto */
     --cumbre-y: 0.2551; /* cumbre más alta (la izquierda) */
 
     /*
      * Ancho del escenario («cover» anclado arriba, con el collado en el centro
-     * de la caja). Con el collado al 53,7 %, la foto solo llega a los dos bordes
-     * si mide al menos 50 / (1 − 0,537) = 108 cqw.
+     * de la caja). Con el collado al 53,8 %, la foto solo llega a los dos bordes
+     * si mide al menos 50 / (1 − 0,538) = 108,2 cqw.
      *   Móvil: más ancho que alto, para que las cumbres bajen y quede cielo
      *   para SERENA bajo el menú; con 215 cqw como mucho asoman las dos cumbres.
      *   Tablet: hasta 150 cqw, con los dos picos enteros.
@@ -242,6 +243,18 @@
     height: auto;
     opacity: 0;
     transition: opacity 0.6s ease;
+  }
+  /*
+   * Móvil: se sirve el recorte vertical (1334 × 1607), que empieza en el píxel
+   * 709 de la foto completa. Se coloca justo ahí dentro del escenario, con la
+   * misma escala: la composición no cambia, solo pesa menos.
+   * La media query es la misma que la del <picture> (HeroMedia.tsx).
+   */
+  @media (max-width: 639.98px) {
+    .hero-img {
+      left: calc(709 / 2560 * 100%);
+      width: calc(1334 / 2560 * 100%);
+    }
   }
   .hero-media[data-day-ready] .hero-day .hero-img,
   .hero-media[data-night-ready] .hero-night .hero-img {
