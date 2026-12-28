@@ -41,6 +41,7 @@
   --color-disabled-bg: #dfe2e6;
   --color-disabled-text: #8a909c;
   --color-serena: #2c2335; /* SERENA gigante */
+  --color-water: #bccdd8; /* lagos de las miniaturas del mapa */
 
   /* Estados legales: iguales en los dos modos y siempre con icono + texto.
      Reservados: la marca no puede ser verde ni roja. */
@@ -124,6 +125,7 @@
     --color-disabled-bg: #241e2b;
     --color-disabled-text: #7d7284;
     --color-serena: #f1ecea;
+    --color-water: #34405a;
     color-scheme: dark;
   }
 }
@@ -145,6 +147,7 @@
   --color-disabled-bg: #241e2b;
   --color-disabled-text: #7d7284;
   --color-serena: #f1ecea;
+  --color-water: #34405a;
   color-scheme: dark;
 }
 
@@ -340,6 +343,117 @@
         color-mix(in srgb, var(--hero-fog) 84%, transparent) 86%,
         color-mix(in srgb, var(--hero-fog) 93%, transparent) 100%
       );
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Píldoras de la cabecera (menú e idioma): la píldora y su desplegable son
+ * un único bloque con un solo fondo que crece. Coreografía inspirada en el
+ * lookbook de Quechua: el bloque se abre con expo-out (1 s; se cierra en
+ * 0,7 s), las esquinas se ajustan, los textos suben desde una máscara uno
+ * tras otro y las miniaturas crecen girando. Ver components/layout/HeaderPill.tsx.
+ * ------------------------------------------------------------------ */
+@layer components {
+  .hpill {
+    --hp-in: 1s;
+    --hp-out: 0.7s;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* El fondo del bloque: semitransparente cerrado, casi opaco abierto */
+  .hpill-bg {
+    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+    border-radius: 22px;
+    background: color-mix(in oklab, var(--color-surface) 70%, transparent);
+    backdrop-filter: blur(14px);
+    transition:
+      border-radius var(--hp-out) var(--ease-expo),
+      background-color var(--hp-out) var(--ease-expo);
+  }
+  .hpill:not([data-open]):hover .hpill-bg {
+    background: var(--color-surface);
+  }
+  .hpill[data-open] .hpill-bg {
+    border-radius: 26px;
+    background: color-mix(in oklab, var(--color-surface) 96%, transparent);
+    transition-duration: var(--hp-in);
+  }
+
+  /* Lo que se despliega: crece en ancho (0 → --hp-w) y en alto (0fr → 1fr) */
+  .hpill-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 0;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--hp-out) var(--ease-expo),
+      width var(--hp-out) var(--ease-expo);
+  }
+  .hpill-wrap > * {
+    min-height: 0;
+    width: var(--hp-w);
+  }
+  .hpill[data-open] .hpill-wrap {
+    grid-template-rows: 1fr;
+    width: var(--hp-w);
+    transition-duration: var(--hp-in);
+  }
+
+  /* Textos que suben desde una máscara, escalonados con --i */
+  .hpill-mask {
+    display: block;
+    overflow: hidden;
+  }
+  .hpill-rise {
+    display: block;
+    translate: 0 110%;
+    transition: translate 0.45s var(--ease-snap);
+  }
+  .hpill[data-open] .hpill-rise {
+    translate: 0 0;
+    transition-duration: 0.8s;
+    transition-delay: calc(0.1s + var(--i, 0) * var(--hp-stagger, 0.08s));
+  }
+
+  /* Miniaturas: crecen girando; su imagen se asienta desde 1,2 */
+  .hpill-thumb {
+    scale: 0;
+    rotate: 10deg;
+    transition:
+      scale 0.45s var(--ease-snap),
+      rotate 0.45s var(--ease-snap);
+  }
+  .hpill-thumb > * {
+    scale: 1.2;
+    transition: scale 0.45s var(--ease-snap);
+  }
+  .hpill[data-open] .hpill-thumb,
+  .hpill[data-open] .hpill-thumb > * {
+    scale: 1;
+    rotate: 0deg;
+    transition-duration: 0.7s;
+    transition-delay: calc(0.1s + var(--i, 0) * var(--hp-stagger, 0.08s));
+  }
+
+  /* Icono de la píldora: los puntos del menú giran 90°, la flecha del idioma 180° */
+  .hpill-icon {
+    transition: rotate 0.6s var(--ease-io);
+  }
+  .hpill[data-open] .hpill-icon {
+    rotate: 90deg;
+  }
+  .hpill[data-open] .hpill-icon-flip {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hpill,
+    .hpill * {
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
     }
   }
 }

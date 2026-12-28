@@ -1,4 +1,4 @@
-import type { HeroSpot } from "./hero-spot"
+import type { HeroScene } from "./hero-spot"
 
 /**
  * Hora en una píldora, en el cielo del collado (53,7 % / 44,2 % de la foto):
@@ -6,7 +6,7 @@ import type { HeroSpot } from "./hero-spot"
  * 20:12 (tarde, claro) / 20:47 (noche, oscuro). Se pintan las dos y el CSS
  * oculta una (display: none también la quita del lector de pantalla).
  */
-export function HeroClock({ label, clock }: { label: string; clock: HeroSpot["clock"] }) {
+export function HeroClock({ label, clock }: { label: string; clock: HeroScene["clock"] }) {
   return (
     <p className="absolute top-[calc(44.2%-2.25rem)] left-[53.7%] inline-flex h-7 w-[76px] -translate-1/2 items-center justify-center rounded-full bg-surface/90 text-sm font-semibold text-time tabular-nums">
       <span className="sr-only">{label}: </span>

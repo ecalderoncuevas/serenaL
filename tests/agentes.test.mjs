@@ -112,13 +112,38 @@ describe("idiomas (CA · ES · EN)", () => {
     assert.equal(new URL(res.headers.get("location"), BASE).pathname, "/")
   })
 
-  it("el buscador es un formulario GET a /mapa que funciona sin JavaScript", async () => {
+  it("la Home no tiene buscador: su única acción es la tarjeta «Explora el mapa», un enlace a /mapa", async () => {
     const html = await (await pedir("/", "text/html")).text()
+    assert.doesNotMatch(html, /<form/)
+    const enlaces = [...html.matchAll(/<a[^>]*href="\/mapa"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => textoVisible(m[1]))
+    assert.ok(
+      enlaces.some((texto) => /Explora\s*el mapa/.test(texto)),
+      `ningún enlace a /mapa dice «Explora el mapa»: ${JSON.stringify(enlaces)}`
+    )
+  })
+
+  it("el menú y el idioma se despliegan en su propio bloque (botón con aria-expanded y aria-controls)", async () => {
+    const html = await (await pedir("/en", "text/html")).text()
+    for (const id of ["menu-principal", "menu-idioma"]) {
+      assert.match(html, new RegExp(`<button[^>]*aria-expanded="false"[^>]*aria-controls="${id}"`))
+      assert.match(html, new RegExp(`<div[^>]*id="${id}"[^>]*inert`))
+    }
+    assert.match(html, /<a[^>]*href="\/en\/mapa"/)
+    for (const ruta of ["/ca", "/", "/en"]) assert.match(html, new RegExp(`href="${ruta}"[^>]*hrefLang`))
+  })
+
+  it("las fichas de ejemplo no atribuyen normas a lugares reales", async () => {
+    const html = await (await pedir("/", "text/html")).text()
+    assert.match(html, /Zona de ejemplo/)
+  })
+
+  it("el mapa muestra su buscador nada más entrar: formulario GET a /mapa que funciona sin JavaScript", async () => {
+    const res = await pedir("/mapa?q=Sant%20Maurici", "text/html")
+    const html = await res.text()
+    assert.equal(res.status, 200)
     assert.match(html, /<form[^>]*action="\/mapa"[^>]*method="get"/)
     assert.match(html, /<input[^>]*name="q"/)
-    const res = await pedir("/mapa?q=Sant%20Maurici", "text/html")
-    assert.equal(res.status, 200)
-    assert.match(await res.text(), /Sant Maurici/)
+    assert.match(html, /Sant Maurici/)
   })
 })
 

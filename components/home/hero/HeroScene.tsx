@@ -7,10 +7,10 @@ import noche from "@/public/images/hero/hero-noche.jpg"
 import tardeCresta from "@/public/images/hero/hero-tarde-cresta.png"
 import tarde from "@/public/images/hero/hero-tarde.jpg"
 
-import type { HeroSpot } from "./hero-spot"
+import { heroScene, type HeroPin } from "./hero-spot"
 import { HeroClock } from "./HeroClock"
 import { HeroMedia, type HeroLayer } from "./HeroMedia"
-import { HeroPins } from "./HeroPins"
+import { HeroPins, type PinView } from "./HeroPins"
 
 /**
  * Ancho del escenario respecto a la ventana (ver --stage-w en globals.css):
@@ -37,15 +37,8 @@ function layer(photo: StaticImageData, crest: StaticImageData): HeroLayer {
  * ancladas arriba, sin deformar), así la cresta cae justo encima de su foto.
  * El collado va siempre en el centro de la ventana.
  */
-export function HeroScene({
-  lang,
-  t,
-  spot,
-}: {
-  lang: Locale
-  t: Dictionary
-  spot: HeroSpot
-}) {
+export function HeroScene({ lang, t }: { lang: Locale; t: Dictionary }) {
+  const scene = heroScene
   return (
     <HeroMedia
       className="relative isolate h-[clamp(300px,50svh,470px)] sm:h-auto sm:min-h-[50svh] sm:flex-1 lg:absolute lg:inset-0 lg:min-h-0"
@@ -63,10 +56,44 @@ export function HeroScene({
       }
       overlay={
         <div className="hero-stage pointer-events-none z-4">
-          <HeroClock label={t.hero.sunset} clock={spot.clock} />
-          <HeroPins pins={spot.pins} states={t.states} />
+          <HeroClock label={t.hero.sunset} clock={scene.clock} />
+          <HeroPins pins={scene.pins.map((pin) => pinView(pin, lang, t))} />
         </div>
       }
     />
   )
+}
+
+/** Mini ficha de una chincheta, con el idioma, las fechas y los números ya formateados. */
+function pinView({ spot, x, y, align }: HeroPin, lang: Locale, t: Dictionary): PinView {
+  const fecha = new Intl.DateTimeFormat(lang, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(spot.verifiedAt))
+
+  const rows: PinView["rows"] = []
+  if (spot.minAltitude !== undefined)
+    rows.push({
+      label: t.pin.altitude,
+      value: `${new Intl.NumberFormat(lang).format(spot.minAltitude)} m`,
+    })
+  if (spot.hours) rows.push({ label: t.pin.hours, value: spot.hours })
+  if (spot.nights !== undefined) rows.push({ label: t.pin.nights, value: String(spot.nights) })
+  rows.push({ label: t.pin.verified, value: fecha, dateTime: spot.verifiedAt })
+
+  const mapa = localePath(lang, "/mapa")
+  return {
+    x,
+    y,
+    align,
+    state: spot.state,
+    stateLabel: t.states[spot.state].label,
+    name: spot.name ?? t.pin.sample,
+    area: spot.area,
+    rows,
+    href: spot.slug ? `${mapa}?spot=${spot.slug}` : mapa,
+    more: t.pin.more,
+  }
 }
