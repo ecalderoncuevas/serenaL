@@ -19,7 +19,10 @@ export type HeroSpot = {
   verifiedAt: string
   /** Hora del hero: tarde (modo claro) y noche (modo oscuro) */
   clock: { day: string; night: string }
-  /** Chinchetas: x / y en % del escenario (16:10) */
+  /**
+   * Chinchetas: x / y en % de la foto (el punto se apoya en la ladera, un poco
+   * por debajo de la arista; nunca encima de la cumbre). Medidas sobre la cresta.
+   */
   pins: { state: LegalState; x: number; y: number }[]
 }
 
@@ -35,8 +38,8 @@ export const heroSpot: HeroSpot = {
   verifiedAt: "2026-11-03",
   clock: { day: "20:12", night: "20:47" },
   pins: [
-    { state: "ok", x: 22, y: 42 },
-    { state: "cond", x: 75, y: 40 },
-    { state: "no", x: 90, y: 48 },
+    { state: "ok", x: 27, y: 41 }, // ladera del pico izquierdo
+    { state: "cond", x: 76, y: 41 }, // ladera del pico derecho
+    { state: "no", x: 91.5, y: 52 }, // hombro bajo de la derecha
   ],
 }

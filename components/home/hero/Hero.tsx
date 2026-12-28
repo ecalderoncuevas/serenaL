@@ -20,7 +20,8 @@ import { TrustBadge } from "./TrustBadge"
  * Móvil (<640): escena (~470) y contenido apilado; H1, buscador y CTA por
  * encima del pliegue.
  *
- * El H1 no se anima desde opacity: 0: con el placeholder, es el LCP.
+ * El H1 no se anima desde opacity: 0: puede ser el LCP (la foto entra con
+ * un fundido cuando ha cargado).
  */
 export function Hero({ lang, t }: { lang: Locale; t: Dictionary }) {
   const spot = heroSpot
