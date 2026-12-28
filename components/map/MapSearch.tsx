@@ -5,19 +5,21 @@ import { localePath, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
- * Buscador con el único CTA del hero. Formulario GET que funciona sin
- * JavaScript: el mapa lee ?q= y se centra en el resultado; vacío, abre el
- * mapa general.
+ * Buscador del mapa: se ve nada más entrar (en la Home ya no hay buscador).
+ * Formulario GET que funciona sin JavaScript: el mapa lee ?q= y se centra en
+ * el resultado; vacío, abre el mapa general. `defaultValue`: la última búsqueda.
  * Móvil: campo y botón apilados (52 + 52). Desde tablet: una píldora de 62
  * con el botón dentro.
  */
-export function HeroSearch({
+export function MapSearch({
   lang,
   t,
+  defaultValue,
   className,
 }: {
   lang: Locale
   t: Dictionary
+  defaultValue?: string
   className?: string
 }) {
   return (
@@ -32,8 +34,8 @@ export function HeroSearch({
         className
       )}
     >
-      <label htmlFor="hero-q" className="sr-only">
-        {t.hero.search}
+      <label htmlFor="mapa-q" className="sr-only">
+        {t.map.search}
       </label>
       <div className="relative min-w-0 flex-1">
         <SearchIcon
@@ -41,10 +43,11 @@ export function HeroSearch({
           className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-2"
         />
         <input
-          id="hero-q"
+          id="mapa-q"
           name="q"
           type="search"
-          placeholder={t.hero.search}
+          defaultValue={defaultValue}
+          placeholder={t.map.search}
           autoComplete="off"
           enterKeyHint="search"
           className={cn(
@@ -56,9 +59,9 @@ export function HeroSearch({
       </div>
       <button
         type="submit"
-        className="inline-flex h-13 shrink-0 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active sm:h-full sm:px-7 xl:w-[196px]"
+        className="inline-flex h-13 shrink-0 items-center justify-center rounded-full bg-accent px-6 text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-active sm:h-full sm:px-7"
       >
-        {t.hero.cta}
+        {t.map.submit}
       </button>
     </form>
   )

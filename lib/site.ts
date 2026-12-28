@@ -16,8 +16,8 @@ export const site = {
   name: "Serena",
   url: siteUrl(),
   ogImage: {
-    url: "/images/Background_Home.jpg",
-    width: 2400,
-    height: 1600,
+    url: "/images/hero/hero-tarde.jpg",
+    width: 2560,
+    height: 1607,
   },
 }

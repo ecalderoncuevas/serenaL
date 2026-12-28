@@ -6,6 +6,9 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 /**
  * Modo claro / oscuro. Sigue al sistema y escribe data-theme en <html>, que
  * es lo que leen los tokens de globals.css. La tecla «d» alterna el modo.
+ *
+ * Sin disableTransitionOnChange: el hero funde la tarde en la noche al
+ * cambiar de modo (globals.css, .hero-night).
  */
 function ThemeProvider({
   children,
@@ -16,7 +19,6 @@ function ThemeProvider({
       attribute="data-theme"
       defaultTheme="system"
       enableSystem
-      disableTransitionOnChange
       {...props}
     >
       <ThemeHotkey />

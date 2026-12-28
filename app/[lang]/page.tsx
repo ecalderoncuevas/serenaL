@@ -54,7 +54,7 @@ export default async function Page({ params }: Props) {
       "@id": `${site.url}/#organization`,
       name: site.name,
       url: site.url,
-      description: t.hero.subtitle,
+      description: t.meta.summary,
       knowsAbout: t.keywords,
     },
     {
